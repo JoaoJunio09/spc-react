@@ -1,66 +1,25 @@
-import { BookOpen, ChevronRight, User, Users } from "lucide-react";
-import type { onLoginSelectorProps } from "./Login";
-import LoginFooter from "./LoginFooter";
-import LoginHeader from "./LoginHeader";
+import { ArrowUpRight, BookOpenText, Church, UsersRound } from 'lucide-react';
+import type { onLoginSelectorProps, SelectorType } from './Login';
+
+const profiles: { id: Exclude<SelectorType, null>; title: string; description: string; icon: typeof BookOpenText }[] = [
+  { id: 'Catechist', title: 'Catequista', description: 'Registre as presenças e acompanhe sua turma.', icon: BookOpenText },
+  { id: 'Coordinator', title: 'Coordenação', description: 'Organize turmas, catequistas e calendário.', icon: UsersRound },
+  { id: 'Admin', title: 'Pároco', description: 'Acompanhe a catequese da paróquia.', icon: Church },
+];
 
 function LoginSelector({ onSelectLogin }: onLoginSelectorProps) {
-	return (
-		<div className="max-w-[400px] w-full bg-white p-10 rounded-[20px] shadow-[0_20px_25px_-5px_rgba(15,23,42,0.08),0_10px_10px_-5px_rgba(15,23,42,0.03)] border border-slate-200 flex flex-col gap-6 relative transition-transform duration-500 ease-out">
-			<LoginHeader
-				title="Quem é você?" 
-				subTitle="Selecione como deseja acessar o sistema." 
-			/>
-			
-			<div className="flex flex-col gap-3.5">
-				{/* Opção Catequista */}
-				<button
-					className="flex items-center gap-4 p-4 border-[1.5px] border-slate-200 hover:border-[#F59E0B] rounded-xl bg-white hover:bg-[#FFFDF5] cursor-pointer text-left transition-all duration-200 hover:-translate-y-[1px] hover:shadow-sm"
-					onClick={() => onSelectLogin('Catechist')}
-				>
-					<div className="w-11 h-11 rounded-lg flex items-center justify-center text-xl bg-[#FEF3C7] text-[#D97706]">
-						<BookOpen className="w-5 h-5" />
-					</div>
-					<div className="flex-1">
-						<h3 className="text-[0.98rem] font-extrabold text-[#1E293B] mb-0.5">Catequista</h3>
-						<p className="text-[0.82rem] text-[#64748B] leading-tight">Acesso simplificado para registro rápido de presença.</p>
-					</div>
-					<ChevronRight className="text-[#64748B] w-4 h-4" />
-				</button>
-
-				{/* Opção Coordenação */}
-				<button
-					className="flex items-center gap-4 p-4 border-[1.5px] border-slate-200 hover:border-[#F59E0B] rounded-xl bg-white hover:bg-[#FFFDF5] cursor-pointer text-left transition-all duration-200 hover:-translate-y-[1px] hover:shadow-sm"
-					onClick={() => onSelectLogin('Coordinator')}	
-				>
-					<div className="w-11 h-11 rounded-lg flex items-center justify-center text-xl bg-[#DBEAFE] text-[#1E40AF]">
-						<Users className="w-5 h-5" />
-					</div>
-					<div className="flex-1">
-						<h3 className="text-[0.98rem] font-extrabold text-[#1E293B] mb-0.5">Coordenação</h3>
-						<p className="text-[0.82rem] text-[#64748B] leading-tight">Gerenciamento completo das turmas e calendário.</p>
-					</div>
-					<ChevronRight className="text-[#64748B] w-4 h-4" />
-				</button>
-
-				{/* Opção Administrador */}
-				<button
-					className="flex items-center gap-4 p-4 border-[1.5px] border-slate-200 hover:border-[#F59E0B] rounded-xl bg-white hover:bg-[#FFFDF5] cursor-pointer text-left transition-all duration-200 hover:-translate-y-[1px] hover:shadow-sm"
-					onClick={() => onSelectLogin('Admin')}
-				>
-					<div className="w-11 h-11 rounded-lg flex items-center justify-center text-xl bg-[#FEE2E2] text-[#EF4444]">
-						<User className="w-5 h-5" />
-					</div>
-					<div className="flex-1">
-						<h3 className="text-[0.98rem] font-extrabold text-[#1E293B] mb-0.5">Pároco</h3>
-						<p className="text-[0.82rem] text-[#64748B] leading-tight">Controle global dos catequizandos, turmas e catequistas.</p>
-					</div>
-					<ChevronRight className="text-[#64748B] w-4 h-4" />
-				</button>
-			</div>
-
-			<LoginFooter />
-		</div>
-	)
+  return (
+    <div className="spc-new-home__profiles">
+      {profiles.map(({ id, title, description, icon: Icon }, index) => (
+        <button key={id} type="button" onClick={() => onSelectLogin(id)} className="spc-new-home__profile">
+          <span className="spc-new-home__profile-top"><span className="spc-new-home__profile-number">0{index + 1}</span><ArrowUpRight size={19} /></span>
+          <span className="spc-new-home__profile-icon"><Icon size={27} strokeWidth={1.7} /></span>
+          <strong>{title}</strong>
+          <span className="spc-new-home__profile-description">{description}</span>
+        </button>
+      ))}
+    </div>
+  );
 }
 
 export default LoginSelector;
