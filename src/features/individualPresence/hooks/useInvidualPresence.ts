@@ -101,9 +101,7 @@ function useInvidualPresence() {
 		activeFilter,
 		history,
 		filteredHistory,
-		isLoadingPresences: queryPresences.isLoading,
-		isLoadingMasses: queryMasses.isLoading,
-		isLoadingCatechumen: queryCatechumen.isLoading
+		loading: queryPresences.isLoading || queryMasses.isLoading || queryCatechumen.isLoading
 	}
 }
 

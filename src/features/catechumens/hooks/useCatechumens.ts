@@ -179,6 +179,11 @@ function useCatechumens(scope: string) {
 	}
 
 	function filterByCatechist(id: number | null) {
+		setPageableParamsAPI({
+			page: 0,
+			size: 20,
+			direction: 'asc'
+		});
 		setCatechistId(id);
 	}
 

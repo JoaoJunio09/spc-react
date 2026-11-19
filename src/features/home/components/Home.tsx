@@ -123,7 +123,7 @@ const Indicators = ({
           <div className="flex-1 min-w-0">
             <span className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Próxima Missa</span>
             
-            {true ? (
+            {nextMass ? (
               <>
                 <div className="flex items-baseline gap-2 flex-wrap">
                   <h3 className="text-xl sm:text-2.5xl font-black text-slate-900 tracking-tight leading-tight">
@@ -245,8 +245,6 @@ function Home() {
           />
         )}
       </main>
-
-      {}
       
     </div>
   );

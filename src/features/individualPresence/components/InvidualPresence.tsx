@@ -173,9 +173,7 @@ function IndividualPresence() {
     activeFilter,
     history,
     filteredHistory,
-    isLoadingPresences,
-    isLoadingMasses,
-    isLoadingCatechumen
+    loading
   } = useInvidualPresence();
 
   const reportRef = useRef<HTMLDivElement>(null);
@@ -187,21 +185,17 @@ function IndividualPresence() {
       : 'Relatorio_Frequencia'
   });
 
-  const isReportReady = !!catechumen && !isLoadingMasses && !isLoadingPresences && !isLoadingCatechumen;
+  const isReportReady = !!catechumen && !loading;
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 font-sans antialiased text-left pb-16">
      	<main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {isLoadingCatechumen || isLoadingMasses || isLoadingPresences && (
+        {loading && (
           <TopProgressBar />
         )}
 
-        {}
-        {/* CABEÇALHO DA TELA & BOTÃO VOLTAR */}
         <Apresentation onGenerateReport={handlePrint} isReportReady={isReportReady} />
 
-        {}
-        {/* CARD PRINCIPAL DO CATEQUIZANDO */}
         {catechumen && (
           <CatechumenCard
             catechumen={catechumen}
@@ -210,15 +204,10 @@ function IndividualPresence() {
           />
         )}
 
-        {}
-        {/* SEÇÃO DE FILTROS SEGMENTADOS */}
         <Filters activeFilter={activeFilter} filter={filter} />
 
-        {}
-        {/* TIMELINE DE PARTICIPAÇÃO INTEGRADA */}
         <TimeLine filteredHistory={filteredHistory} activeFilter={activeFilter} />
 
-        {/* Modelo de relatório, invisível na tela, usado só na impressão */}
         <div style={{ position: 'absolute', left: '-9999px', top: 0 }}>
           {catechumen && <ReportTemplate ref={reportRef} catechumen={catechumen} history={history} />}
         </div>

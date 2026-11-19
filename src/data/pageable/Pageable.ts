@@ -1,4 +1,3 @@
-
 interface Page {
 	size: number,
 	totalElements: number,

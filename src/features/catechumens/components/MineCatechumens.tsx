@@ -35,39 +35,44 @@ function MineCatechumens({
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 font-sans antialiased text-left">
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {isLoading && (
-          <TopProgressBar />
-        )}
+      {generalData ? (
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          {isLoading && (
+            <TopProgressBar />
+          )}
 
-        <Apresentation
-          title='Meus Catequizandos'
-          description='Acompanhe a frequência detalhada e a participação dos seus catequizandos nas missas.'
-          stepName={steps[0].stepName}
-        />
+          <Apresentation
+            title='Meus Catequizandos'
+            description='Acompanhe a frequência detalhada e a participação dos seus catequizandos nas missas.'
+            stepName={steps[0].stepName}
+          />
 
-        <GeneralData
-          totalCatechumens={generalData.totalCatechumens}
-          mediumFrequency={generalData.mediumFrequency}
-          attention={generalData.attention}
-          totalMasses={generalData.totalMasses}
-          massesOccurred={generalData.massesOccurred}
-        />
+          <GeneralData
+            totalCatechumens={generalData.totalCatechumens}
+            mediumFrequency={generalData.mediumFrequency}
+            attention={generalData.attention}
+            totalMasses={generalData.totalMasses}
+            massesOccurred={generalData.massesOccurred}
+          />
 
-        <SearchCatechumen
-          fullName={fullName}
-          search={search}
-        />
-        
-        <ListCatechumens
-          pageable={pageable}
-          selectPage={selectPage}
-					nextPage={nextPage}
-					previousPage={previousPage}
-          isLoading={isLoading}
-          clearSearch={search}
-        />     
-      </main>
+          <SearchCatechumen
+            fullName={fullName}
+            search={search}
+          />
+          
+          <ListCatechumens
+            pageable={pageable}
+            selectPage={selectPage}
+            nextPage={nextPage}
+            previousPage={previousPage}
+            isLoading={isLoading}
+            clearSearch={search}
+          />     
+        </main>
+      ) : (
+        // Skeleton para carregamento
+        null
+      )}
     </div>
   );
 }

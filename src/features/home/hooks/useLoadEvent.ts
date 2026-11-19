@@ -43,8 +43,8 @@ function useLoadEvent({ masses }: UseLoadEventProps){
 
 		await Promise.all(
 			masses.map(async (mass) => {
-				const summary = await presenceService.getSummaryByMass({ massId: mass.id });
 				if (UtilsDate.formatDateTimeThisMissaForDate(mass.dateTime) === date) {
+					const summary = await presenceService.getSummaryByMass({ massId: mass.id });
 					isMassToday = true;
 
 					foundEvents.push({

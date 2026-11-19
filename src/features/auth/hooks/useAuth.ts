@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { useAuthContext } from "../../../context/AuthContext";
 import type { AccountCredentials } from "../../../data/auth/AccountCredentials";
@@ -6,6 +6,8 @@ import type { CatechistCredentials } from "../../../data/auth/CatechistCredentia
 import type { CommunityOrParish } from "../../../enums/CommunityOrParish";
 import AuthenticationError from "../../../exceptions/auth/AuthenticationError";
 import InternalServerError from "../../../exceptions/server/InternalServerError";
+import useCatechistService from "../../../hooks/useCatechistService";
+import type { CatechistResponse } from "../../../data/catechist/CatechistResponse";
 
 function assingsCommunityOrParish(selectedCode: string): CommunityOrParish | null {
 	if (selectedCode === '0') return 'SAO_SEBASTIAO';
@@ -24,6 +26,7 @@ type AuthCoordinatorOrAdminData = {
 }
 
 function useAuth() {
+	const [catechists, setCatechists] = useState<CatechistResponse[] | []>([]);
 	const [authCatechistData, setAuthCatechistData] = useState<AuthCatechistData>({
 		catechistId: '',
 		code: ''
@@ -32,7 +35,10 @@ function useAuth() {
 		username: '',
 		password: ''
 	});
-	const [error, setError]				= useState<string | null>(null);
+	const [loading, setLoading] = useState(false);
+	const [error, setError]	= useState<string | null>(null);
+
+	const catechistService = useCatechistService();
 
 	const { signIn: login, signInCatechist: loginCatechist } = useAuthContext();
 
@@ -53,12 +59,15 @@ function useAuth() {
 	}
 
 	async function signIn() {
+		setError(null);
+		setLoading(true);
+
 		if (!authCoordinatorOrAdminData.username) {
-			setError('Preencha o usuário');
+			setLoading(false);
 			return;
 		}
 		if (!authCoordinatorOrAdminData.password) {
-			setError('Informe a sua senha');
+			setLoading(false);
 			return;
 		}
 
@@ -80,15 +89,21 @@ function useAuth() {
 				setError('Erro inesperado. Tente novamente.');
 			}
 		}
+		finally {
+			setLoading(false);
+		}
 	}
 
 	async function signInCatechist() {
+		setError(null);
+		setLoading(true);
+
 		if (!authCatechistData.catechistId) {
-			setError('Selecione quem é você');
+			setLoading(false);
 			return;
 		}
 		if (!authCatechistData.code) {
-			setError('Selecione um código');
+			setLoading(false);
 			return;
 		}
 
@@ -110,15 +125,37 @@ function useAuth() {
 				setError('Erro inesperado. Tente novamente.');
 			}
 		}
+		finally {
+			setLoading(false);
+		}
+	}
+
+	useEffect(() => {
+		loadCatechists();
+	}, []);
+
+	async function loadCatechists() {
+		try {
+			setError(null);
+			const data: CatechistResponse[] = await catechistService.getAll({});
+			setCatechists(data);
+		}
+		catch (err) {
+			setError('Erro ao carregar os Catequistas');
+		}
+		const data = await catechistService.getAll({});
+		setCatechists(data);
 	}
 
 	return {
+		catechists,
 		signIn,
 		signInCatechist,
 		handleOnChange,
 		handleOnSelect,
 		authCatechistData,
 		authCoordinatorOrAdminData,
+		loading,
 		error
 	}
 }

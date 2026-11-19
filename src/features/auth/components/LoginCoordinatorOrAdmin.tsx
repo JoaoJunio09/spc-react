@@ -1,6 +1,8 @@
 import { ArrowLeft, Eye, Lock, User } from "lucide-react";
 import { useEffect } from "react";
 import { toast } from "react-toastify";
+import ErrorMessage from "../../../components/feedback/ErrorMessage";
+import RetryButton from "../../../components/feedback/RetryButton";
 import useAuth from "../hooks/useAuth";
 import type { onLoginSelectorProps } from "./Login";
 import LoginFooter from "./LoginFooter";
@@ -30,7 +32,7 @@ const RememberAccess: React.FC = () => (
 );
 
 function LoginCoordinatorOrAdmin({ onSelectLogin, roleCoordinatorOrAdmin }: onLoginSelectorProps) {
-	const { signIn, handleOnChange, authCoordinatorOrAdminData, error } = useAuth();
+	const { signIn, handleOnChange, authCoordinatorOrAdminData, loading, error } = useAuth();
 
 	useEffect(() => {
 		if (error) {
@@ -57,6 +59,7 @@ function LoginCoordinatorOrAdmin({ onSelectLogin, roleCoordinatorOrAdmin }: onLo
 							type="text"
 							name="username"
 							id="username"
+							required
 							value={authCoordinatorOrAdminData.username}
 							onChange={handleOnChange}
 							placeholder="Digite seu usuário" 
@@ -76,6 +79,7 @@ function LoginCoordinatorOrAdmin({ onSelectLogin, roleCoordinatorOrAdmin }: onLo
 							type="password" 
 							name="password"
 							id="password"
+							required
 							value={authCoordinatorOrAdminData.password}
 							onChange={handleOnChange}
 							placeholder="Digite sua senha" 
@@ -90,13 +94,21 @@ function LoginCoordinatorOrAdmin({ onSelectLogin, roleCoordinatorOrAdmin }: onLo
 				{/* Checkbox de Sessão */}
 				<RememberAccess />
 
+				{/* Prévia visual: a exibição será ligada ao estado de erro futuramente. */}
+				<ErrorMessage
+					title="Não foi possível entrar"
+					message="Verifique seu usuário e senha e tente novamente."
+				/>
+				<RetryButton />
+
 				{/* Botões de Acesso */}
 				<button
+					disabled={loading}
 					type="submit"
 					className="w-full bg-gradient-to-br from-[#F59E0B] to-[#EA580C] text-white border-none py-[14px] rounded-xl text-base font-extrabold cursor-pointer shadow-lg shadow-[#EA580C]/20 transition-all duration-200 hover:-translate-y-[2px] hover:shadow-xl hover:shadow-[#EA580C]/30 hover:brightness-[1.05] flex items-center justify-center gap-2"
 					onClick={signIn}
 				>
-					Entrar como {roleCoordinatorOrAdmin}
+					{loading ? 'Entrando...' : `Entrar como ${roleCoordinatorOrAdmin}`}
 				</button>
 
 				<button
