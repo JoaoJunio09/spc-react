@@ -6,6 +6,7 @@ import HomePage from "../pages/features/HomePage";
 import LoginPage from "../pages/features/LoginPage";
 import MassesPage from "../pages/features/MassesPage";
 import RegisterPresencePage from "../pages/features/RegisterPresencePage";
+import SettingsPage from "../pages/features/SettingsPage";
 import StepsAndCatechistsPage from "../pages/features/StepsAndCatechistsPage";
 
 import { AuthProvider } from "../context/AuthContext";
@@ -51,6 +52,7 @@ function RoutesApp() {
 								<Route path="/presencas/confirmar/:massId" element={<ConfirmPresencePage />} />
 								<Route path="/presencas" element={<PresencesPage />} />
 								<Route path="/presencas/catequizando/:catechumenId" element={<IndividualPresencePage />} />
+								<Route path="/configuracoes" element={<SettingsPage />} />
 							</Route>
 
 							<Route path="*" element={<NotFoundPage />} />

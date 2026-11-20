@@ -1,5 +1,6 @@
-import { Bell, BellRing, Menu } from 'lucide-react';
+import { Bell, BellRing, LogOut, Menu, UserRound } from 'lucide-react';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import logoImg from '../../../assets/brasao_paroquia.png';
 import { useAuthContext } from '../../../context/AuthContext';
 import type { CommunityOrParish } from '../../../enums/CommunityOrParish';
@@ -51,11 +52,17 @@ function Header({ active }: HeaderProps) {
   const [isNotificationDrawerOpen, setIsNotificationDrawerOpen] = useState(false);
 
   const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications();
-  const { auth } = useAuthContext();
+  const { auth, logout } = useAuthContext();
+  const navigate = useNavigate();
   const communityOrParish = getCommunityOrParish();
 
   function activateTheMenu(menuKey: string): string {
     return active === menuKey ? 'active' : '';
+  }
+
+  function handleLogout() {
+    logout();
+    navigate('/', { replace: true });
   }
 
   return (
@@ -99,10 +106,10 @@ function Header({ active }: HeaderProps) {
               className="h-10 w-auto"
             />
 
-            {/* Notifications */}
             <NotificationButton
               unreadCount={unreadCount}
               onClick={() => setIsNotificationDrawerOpen(true)}
+              compact
             />
           </div>
 
@@ -132,10 +139,12 @@ function Header({ active }: HeaderProps) {
               />
             )}
 
-            {/* Right: notifications */}
-            <NotificationButton
+            <HeaderActions
               unreadCount={unreadCount}
-              onClick={() => setIsNotificationDrawerOpen(true)}
+              onNotificationsClick={() => setIsNotificationDrawerOpen(true)}
+              onSettingsClick={() => navigate('/configuracoes')}
+              onLogout={handleLogout}
+              settingsActive={active === 'settings'}
             />
           </div>
         </div>
@@ -149,6 +158,7 @@ function Header({ active }: HeaderProps) {
           roles={auth.roles}
           communityOrParish={communityOrParish}
           userName={auth.fullName ?? ''}
+          onLogout={handleLogout}
           onClose={() => setIsMobileMenuOpen(false)}
         />
       )}
@@ -166,14 +176,63 @@ function Header({ active }: HeaderProps) {
   );
 }
 
+type HeaderActionsProps = {
+  unreadCount: number;
+  onNotificationsClick(): void;
+  onSettingsClick(): void;
+  onLogout(): void;
+  settingsActive: boolean;
+};
+
+function HeaderActions({
+  unreadCount,
+  onNotificationsClick,
+  onSettingsClick,
+  onLogout,
+  settingsActive,
+}: HeaderActionsProps) {
+  return (
+    <div className="flex items-center gap-1.5 sm:gap-2" aria-label="Ações da conta">
+      <NotificationButton unreadCount={unreadCount} onClick={onNotificationsClick} />
+
+      <button
+        type="button"
+        onClick={onSettingsClick}
+        aria-label="Abrir configurações"
+        aria-current={settingsActive ? 'page' : undefined}
+        title="Configurações"
+        className={`w-11 h-11 rounded-xl shrink-0 flex items-center justify-center border transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+          settingsActive
+            ? 'bg-amber-100 border-amber-300 text-amber-800'
+            : 'bg-slate-100 border-slate-200 text-slate-600 hover:bg-amber-50 hover:border-amber-200 hover:text-amber-800'
+        }`}
+      >
+        <UserRound className="w-5 h-5" />
+      </button>
+
+      <button
+        type="button"
+        onClick={onLogout}
+        aria-label="Sair do sistema"
+        title="Sair do sistema"
+        className="h-11 px-3 rounded-xl shrink-0 flex items-center justify-center gap-2 border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 hover:border-red-300 transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+      >
+        <LogOut className="w-5 h-5" />
+        <span className="hidden xl:inline text-sm font-bold">Sair</span>
+      </button>
+    </div>
+  );
+}
+
 // ─── Notification button ──────────────────────────────────────────────────────
 
 type NotificationButtonProps = {
   unreadCount: number;
   onClick(): void;
+  compact?: boolean;
 };
 
-function NotificationButton({ unreadCount, onClick }: NotificationButtonProps) {
+function NotificationButton({ unreadCount, onClick, compact = false }: NotificationButtonProps) {
   return (
     <button
       onClick={onClick}
@@ -182,15 +241,16 @@ function NotificationButton({ unreadCount, onClick }: NotificationButtonProps) {
           ? `Abrir notificações — ${unreadCount} não lida${unreadCount > 1 ? 's' : ''}`
           : 'Abrir notificações'
       }
-      className="
-        relative p-2.5 rounded-xl shrink-0
+      className={`
+        relative rounded-xl shrink-0 flex items-center justify-center
+        ${compact ? 'w-10 h-10' : 'w-11 h-11'}
         bg-slate-100 hover:bg-slate-200
         text-slate-600 hover:text-slate-800
         border border-slate-200
         transition-all duration-150
         focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500
         cursor-pointer
-      "
+      `}
     >
       {unreadCount > 0 ? (
         <>

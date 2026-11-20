@@ -3,6 +3,8 @@ import {
   Church,
   ClipboardList,
   Home,
+  LogOut,
+  UserRound,
   Users,
   X,
 } from 'lucide-react';
@@ -30,6 +32,8 @@ type NavProps = {
   userName: string;
   /** Called when the drawer should close (X button or overlay click or link click) */
   onClose(): void;
+  /** Ends the current session */
+  onLogout(): void;
 };
 
 // ─── Menu definitions per role ────────────────────────────────────────────────
@@ -132,6 +136,7 @@ function Nav({
   roles,
   communityOrParish,
   userName,
+  onLogout,
   onClose,
 }: NavProps) {
   const items = getMenuItems(roles);
@@ -220,7 +225,7 @@ function Nav({
         </nav>
 
         {/* ── User profile footer ── */}
-        <div className="px-4 py-4 border-t border-slate-100 bg-slate-50">
+        <div className="px-4 py-4 border-t border-slate-200 bg-slate-50">
           <div className="flex items-center gap-3">
             {/* Avatar com iniciais */}
             <div
@@ -246,6 +251,32 @@ function Nav({
                 {userName}
               </p>
             </div>
+          </div>
+
+          <div className="grid gap-2 mt-4 pt-4 border-t border-slate-200">
+            <Link
+              to="/configuracoes"
+              onClick={onClose}
+              aria-current={activateTheMenu('settings') === 'active' ? 'page' : undefined}
+              className={[
+                'min-h-12 px-4 rounded-xl flex items-center gap-3 text-base font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500',
+                activateTheMenu('settings') === 'active'
+                  ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                  : 'bg-white text-slate-700 border border-slate-200 hover:bg-amber-50 hover:text-amber-900',
+              ].join(' ')}
+            >
+              <UserRound className="w-5 h-5 shrink-0" aria-hidden="true" />
+              Perfil e configurações
+            </Link>
+
+            <button
+              type="button"
+              onClick={onLogout}
+              className="min-h-12 px-4 rounded-xl flex items-center gap-3 text-base font-bold text-red-700 bg-red-50 border border-red-200 hover:bg-red-100 hover:border-red-300 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+            >
+              <LogOut className="w-5 h-5 shrink-0" aria-hidden="true" />
+              Sair do sistema
+            </button>
           </div>
         </div>
       </aside>
