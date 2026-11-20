@@ -15,7 +15,7 @@ class CatechumenService {
 		this.accessToken = accessToken;
 	}
 
-	public async getAll(signal: AbortSignal ) {
+	public async getAll(signal: AbortSignal | undefined ) {
 		const response = await api.get<CatechumenResponse[]>(
 			this.BASE_URL,
 			{ headers: { 'Authorization': `Bearer ${this.accessToken}` }, signal }

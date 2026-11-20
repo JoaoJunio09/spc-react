@@ -8,6 +8,8 @@ import AuthenticationError from "../../../exceptions/auth/AuthenticationError";
 import InternalServerError from "../../../exceptions/server/InternalServerError";
 import useCatechistService from "../../../hooks/useCatechistService";
 import type { CatechistResponse } from "../../../data/catechist/CatechistResponse";
+import useCatechumenService from "../../../hooks/useCatechumenService";
+import { findAllCatechumens, getOrCreateVault, saveCatechumens, type CatechumenLocal } from "../../../services/IndexedDb";
 
 function assingsCommunityOrParish(selectedCode: string): CommunityOrParish | null {
 	if (selectedCode === '0') return 'SAO_SEBASTIAO';
@@ -39,6 +41,7 @@ function useAuth() {
 	const [error, setError]	= useState<string | null>(null);
 
 	const catechistService = useCatechistService();
+	const catechumenService = useCatechumenService();
 
 	const { signIn: login, signInCatechist: loginCatechist } = useAuthContext();
 
@@ -114,6 +117,14 @@ function useAuth() {
 
 		try {
 			await loginCatechist(credentials);
+
+			const offlineData = await prepareCatechumensOffline(
+				credentials.catechistId
+			);
+
+			console.log("Vault atual:", offlineData.vaultId);
+			console.log("Catequizandos locais:", offlineData.catechumens);
+
 			toast.dismiss();
 		}
 		catch (err) {
@@ -143,8 +154,30 @@ function useAuth() {
 		catch (err) {
 			setError('Erro ao carregar os Catequistas');
 		}
-		const data = await catechistService.getAll({});
-		setCatechists(data);
+	}
+
+	async function prepareCatechumensOffline(
+		catechistId: number
+	): Promise<{
+		vaultId: string;
+		catechumens: CatechumenLocal[];
+	}> {
+		const vault = await getOrCreateVault(catechistId);
+
+		let catechumens = await findAllCatechumens(vault.vaultId);
+
+		if (catechumens.length === 0) {
+			const remoteCatechumens = await catechumenService.getAll(undefined);
+
+			await saveCatechumens(vault.vaultId, remoteCatechumens);
+
+			catechumens = await findAllCatechumens(vault.vaultId);
+		}
+
+		return {
+			vaultId: vault.vaultId,
+			catechumens,
+		};
 	}
 
 	return {
