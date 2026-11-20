@@ -1,5 +1,4 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import ConnectionStatusController from "../components/feedback/ConnectionStatusModal/ConnectionStatusController";
 
 import CatechumensPage from "../pages/features/CatechumensPage";
 import ConfirmPresencePage from "../pages/features/ConfirmPresencePage";
@@ -9,6 +8,7 @@ import MassesPage from "../pages/features/MassesPage";
 import RegisterPresencePage from "../pages/features/RegisterPresencePage";
 import SettingsPage from "../pages/features/SettingsPage";
 import StepsAndCatechistsPage from "../pages/features/StepsAndCatechistsPage";
+import ConnectionStatusMonitor from "../features/offline/components/ConnectionStatusMonitor";
 
 import { AuthProvider } from "../context/AuthContext";
 import { PresenceProvider } from "../context/PresenceContext";
@@ -30,7 +30,7 @@ function RoutesApp() {
 			<AuthProvider>
 				<StatusBannerProvider>
 					<PresenceProvider>
-						<ConnectionStatusController />
+						<ConnectionStatusMonitor />
 						<ScrollToTop />
 						<Routes>
 							<Route path="/releases" element={<ReleasesPage />} />
