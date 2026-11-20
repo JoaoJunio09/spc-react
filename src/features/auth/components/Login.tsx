@@ -1,6 +1,5 @@
 import { ArrowDownRight, ArrowRight, CalendarDays, Check, HeartHandshake } from 'lucide-react';
 import { useState } from 'react';
-import useStableConnection from '../hooks/useStableConnection';
 import '../styles/newHome.css';
 import LoginCatechist from './LoginCatechist';
 import LoginCoordinatorOrAdmin from './LoginCoordinatorOrAdmin';
@@ -33,16 +32,6 @@ function Login() {
       );
     }
     return <LoginSelector onSelectLogin={handleSelect} />;
-  }
-
-  const status = useStableConnection();
-
-  if (status === 'online') {
-    console.log('On-line');
-  } else if (status === 'unstable') {
-    console.log('Conexão instável');
-  } else {
-    console.log('Sem conexão')
   }
 
   return (

@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import ConnectionStatusController from "../components/feedback/ConnectionStatusModal/ConnectionStatusController";
 
 import CatechumensPage from "../pages/features/CatechumensPage";
 import ConfirmPresencePage from "../pages/features/ConfirmPresencePage";
@@ -29,6 +30,7 @@ function RoutesApp() {
 			<AuthProvider>
 				<StatusBannerProvider>
 					<PresenceProvider>
+						<ConnectionStatusController />
 						<ScrollToTop />
 						<Routes>
 							<Route path="/releases" element={<ReleasesPage />} />

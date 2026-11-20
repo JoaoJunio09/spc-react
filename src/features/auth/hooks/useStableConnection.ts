@@ -1,56 +1,122 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
-export default function useStableConnection() {
+export type ConnectionStatus = 'online' | 'unstable' | 'offline';
 
-	const URL = 'http://localhost:8080/api/health';
+export type ConnectionState = {
+	status: ConnectionStatus;
+	incident: number;
+};
 
-	const [status, setStatus] = useState<'online' | 'unstable' | 'offline'>('online');
+type BrowserConnection = EventTarget & {
+	effectiveType?: string;
+	downlink?: number;
+	rtt?: number;
+};
+
+type NavigatorWithConnection = Navigator & {
+	connection?: BrowserConnection;
+};
+
+const API_URL = import.meta.env.DEV
+	? import.meta.env.VITE_API_URL_DEV
+	: import.meta.env.VITE_API_URL_PROD;
+
+const HEALTH_URL = `${String(API_URL ?? '').replace(/\/$/, '')}/health`;
+const CHECK_INTERVAL = 10_000;
+const REQUEST_TIMEOUT = 4_000;
+const UNSTABLE_LATENCY = 1_800;
+
+function getInitialState(): ConnectionState {
+	const offline = typeof navigator !== 'undefined' && !navigator.onLine;
+	return {
+		status: offline ? 'offline' : 'online',
+		incident: offline ? 1 : 0,
+	};
+}
+
+function browserReportsSlowConnection(): boolean {
+	const connection = (navigator as NavigatorWithConnection).connection;
+	if (!connection) return false;
+
+	return (
+		connection.effectiveType === 'slow-2g' ||
+		connection.effectiveType === '2g' ||
+		(connection.downlink !== undefined && connection.downlink < 0.8) ||
+		(connection.rtt !== undefined && connection.rtt > 1_500)
+	);
+}
+
+export default function useStableConnection(): ConnectionState {
+	const [connectionState, setConnectionState] = useState<ConnectionState>(getInitialState);
 
 	useEffect(() => {
-		const verify = async () => {
+		let activeController: AbortController | null = null;
+
+		function updateStatus(nextStatus: ConnectionStatus) {
+			setConnectionState((current) => {
+				if (current.status === nextStatus) return current;
+
+				return {
+					status: nextStatus,
+					incident: nextStatus === 'online' ? current.incident : current.incident + 1,
+				};
+			});
+		}
+
+		async function verifyConnection() {
 			if (!navigator.onLine) {
-				setStatus('offline');
+				updateStatus('offline');
 				return;
 			}
 
-			const start = performance.now();
+			activeController?.abort();
+			activeController = new AbortController();
+			const timeoutId = window.setTimeout(() => activeController?.abort(), REQUEST_TIMEOUT);
+			const startedAt = performance.now();
 
 			try {
-				const response = await fetch(URL, {
-					method: 'HEAD',
+				const response = await fetch(HEALTH_URL, {
+					method: 'GET',
 					cache: 'no-store',
-					signal:	AbortSignal.timeout(4000)
+					signal: activeController.signal,
 				});
 
-				const latency = performance.now() - start;
-
+				const latency = performance.now() - startedAt;
 				if (!response.ok) {
-					setStatus('offline');
-				} else if (latency > 1800) {
-					setStatus('unstable');
+					updateStatus('offline');
+				} else if (latency > UNSTABLE_LATENCY || browserReportsSlowConnection()) {
+					updateStatus('unstable');
 				} else {
-					setStatus('online');
+					updateStatus('online');
 				}
-			}
-			catch {
-				setStatus('offline')
+			} catch {
+				updateStatus(navigator.onLine ? 'unstable' : 'offline');
+			} finally {
+				window.clearTimeout(timeoutId);
 			}
 		}
 
-		verify();
+		function handleOffline() {
+			activeController?.abort();
+			updateStatus('offline');
+		}
 
-		const intervalId = setInterval(verify, 5000);
+		const browserConnection = (navigator as NavigatorWithConnection).connection;
+		void verifyConnection();
+		const intervalId = window.setInterval(verifyConnection, CHECK_INTERVAL);
 
-		const handleOffline = () => setStatus("offline");
 		window.addEventListener('offline', handleOffline);
-		window.addEventListener('online', verify);
+		window.addEventListener('online', verifyConnection);
+		browserConnection?.addEventListener('change', verifyConnection);
 
 		return () => {
-      clearTimeout(intervalId);
-      window.removeEventListener("offline", () => setStatus("offline"));
-      window.removeEventListener("online", verify);
-    };
-	}, [URL]);
+			activeController?.abort();
+			window.clearInterval(intervalId);
+			window.removeEventListener('offline', handleOffline);
+			window.removeEventListener('online', verifyConnection);
+			browserConnection?.removeEventListener('change', verifyConnection);
+		};
+	}, []);
 
-	return status;
+	return connectionState;
 }
