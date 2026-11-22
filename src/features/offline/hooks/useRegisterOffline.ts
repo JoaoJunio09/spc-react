@@ -1,11 +1,121 @@
-import { findAllCatechumens } from "../../../services/IndexedDb"
+import { useCallback, useEffect, useState } from "react";
+import type { CatechumenResponse } from "../../../data/catechumen/CatechumenResponse";
+import { findAllCatechumens, getOfflineVaultId, savePendingAttendance } from "../../../services/IndexedDb";
 
 export default function useRegisterOffline() {
-	
+	const [loading, setLoading] = useState(false);
+	const [error, setError] = useState<string | null>(null);
+	const [search, setSearch] = useState('');
+	const [catechumensStored, setCatechumensStored] = useState<CatechumenResponse[]>([]);
+	const [catechumensPresent, setCatechumensPresent] = useState<CatechumenResponse[]>([]);
+	const [confirmed, setConfirmed] = useState(false);
 
-	const store_catechumens = await findAllCatechumens();
+	const hasFilter = search.trim().length > 0;
+
+	const loadOfflineCatechumens = useCallback(async (): Promise<void> => {
+		setLoading(true);
+		setError(null);
+
+		try {
+			const vaultId = await getOfflineVaultId();
+	
+			if (!vaultId) {
+				throw new Error(
+					"O modo off-line ainda não foi configurado neste navegador."
+				);
+			}
+
+			const catechumens = await findAllCatechumens();
+
+			setCatechumensStored(catechumens);
+		}
+		catch (err: unknown) {
+			const message =
+        err instanceof Error
+          ? err.message
+          : "Erro ao carregar catequizandos locais.";
+
+			setError(message);
+      setCatechumensStored([]);
+		}
+		finally {
+			setLoading(false);
+		}
+	}, []);
+
+	function markPresence(catechumen: CatechumenResponse): void {
+		setCatechumensPresent((previous) => {
+			const alreadyPresent = previous.some(
+				(item) => item.id === catechumen.id
+			);
+
+			if (alreadyPresent) {
+				return previous;
+			}
+
+			return [...previous, catechumen];
+		});
+	}
+
+	function markAbsence(catechumen: CatechumenResponse): void {
+		setCatechumensPresent((previous) =>
+			previous.filter((item) => item.id !== catechumen.id)
+		);
+	}
+
+	function clear(): void {
+		setSearch("");
+		setCatechumensPresent([]);
+	}
+
+	function isPresent(catechumen: CatechumenResponse): boolean {
+		return catechumensPresent.some(catechumenPresent => catechumenPresent.id === catechumen.id);
+	}
+
+	async function confirm(): Promise<void> {
+		setLoading(true);
+		try {
+			await Promise.all(
+				catechumensPresent.map((catechumen) =>
+					savePendingAttendance(catechumen)
+				)
+			);
+
+			setConfirmed(true);
+		}
+		catch (err: unknown) {
+			const message =
+				err instanceof Error
+					? err.message
+					: "Erro ao salvar presenças pendentes.";
+
+			setError(message);
+			setConfirmed(false);
+		}
+		finally {
+			setLoading(false);
+		}
+	}
+
+	const countSelected = catechumensPresent.length;
+
+	useEffect(() => {
+		void loadOfflineCatechumens();
+	}, [loadOfflineCatechumens]);
 
 	return {
-
+		error,
+		loading,
+		search,
+		setSearch,
+		catechumensStored: hasFilter ? (catechumensStored ?? []) : [],
+		markPresence,
+		markAbsence,
+		clear,
+		isPresent,
+		countSelected,
+		reload: loadOfflineCatechumens,
+		confirm,
+		confirmed
 	}
 }

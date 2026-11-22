@@ -1,33 +1,17 @@
-import type { CatechistSummary } from "../data/catechist/CatechistSummary";
 import type { CatechumenResponse } from "../data/catechumen/CatechumenResponse";
-import type { StepName } from "../enums/StepName";
 
 const DB_NAME = 'spc-offline';
-const DB_VERSION = 3;
+const DB_VERSION = 1;
+
+const STORE_VAULTS = 'vaults';
 
 const STORE_CATECHUMENS = 'catechumens';
-const STORE_VAULTS = 'vaults';
+const STORE_PENDING_ATTENDANCES = "pendingAttendances";
 
 export interface VaultLocal {
 	ownerUserId: number;
 	vaultId: string;
 	createAt: string;
-}
-
-export interface CatechumenApi {
-	id: number;
-	fullName: string;
-	step: StepName;
-	catechists: CatechistSummary[];
-}
-
-export interface CatechumenLocal {
-  id: number;
-  vaultId: string;
-  fullName: string;
-  step: StepName;
-  catechists: CatechistSummary[];
-  updatedAt: string;
 }
 
 function openDb(): Promise<IDBDatabase> {
@@ -38,18 +22,20 @@ function openDb(): Promise<IDBDatabase> {
 			const db: IDBDatabase = req.result;
 
 			if (!db.objectStoreNames.contains(STORE_CATECHUMENS)) {
-				const catechumens = db.createObjectStore(STORE_CATECHUMENS, {
-					keyPath: ['vaultId', 'id']
-				});
-
-				catechumens.createIndex('porVaultId', 'vaultId', {
-					unique: false
+				db.createObjectStore(STORE_CATECHUMENS, {
+					keyPath: ['id']
 				});
 			}
 
 			if (!db.objectStoreNames.contains(STORE_VAULTS)) {
 				db.createObjectStore(STORE_VAULTS, {
 					keyPath: 'ownerUserId'
+				});
+			}
+
+			if (!db.objectStoreNames.contains(STORE_PENDING_ATTENDANCES)) {
+				db.createObjectStore(STORE_PENDING_ATTENDANCES, {
+					keyPath: "id",
 				});
 			}
 		};
@@ -62,7 +48,6 @@ function openDb(): Promise<IDBDatabase> {
 }
 
 export async function saveCatechumens(
-	vaultId: string,
 	catechumens: CatechumenResponse[]
 ): Promise<void> {
 	const db = await openDb();
@@ -76,16 +61,7 @@ export async function saveCatechumens(
 		const store = transaction.objectStore(STORE_CATECHUMENS);
 
 		for (const catechumen of catechumens) {
-			const register: CatechumenLocal = {
-				id: catechumen.id,
-				vaultId,
-				fullName: catechumen.firstName + ' ' + catechumen.lastName,
-				step: catechumen.step.stepName,
-				catechists: catechumen.step.catechists,
-				updatedAt: new Date().toISOString()
-			};
-
-			store.put(register);
+			store.put(catechumen);
 		}
 
 		transaction.oncomplete = () => {
@@ -105,31 +81,109 @@ export async function saveCatechumens(
 	});
 }
 
-export async function findAllCatechumens(
-	vaultId: string
-): Promise<CatechumenLocal[]> {
+export async function savePendingAttendance(catechumen: CatechumenResponse): Promise<void> {
 	const db = await openDb();
-
+	
 	return new Promise((resolve, reject) => {
-		const transaction = db.transaction(
-			STORE_CATECHUMENS,
-			'readonly'
-		);
+		const transaction = db.transaction(STORE_PENDING_ATTENDANCES, 'readwrite');
 
-		const store = transaction.objectStore(STORE_CATECHUMENS);
-		const index = store.index('porVaultId');
-		const req = index.getAll(vaultId);
+		const store = transaction.objectStore(STORE_PENDING_ATTENDANCES);
 
-		req.onsuccess = () => {
+		store.put(catechumen);
+
+		transaction.oncomplete = () => {
 			db.close();
-			resolve(req.result as CatechumenLocal[]);
+			resolve();
 		};
 
-		req.onerror = () => {
+		transaction.onerror = () => {
 			db.close();
-			reject(req.error ?? new Error('Erro ao buscar catequizandos.'));
+			reject(
+        transaction.error ??
+          new Error("Erro ao salvar presença local.")
+      );
 		};
+
+		transaction.onabort = () => {
+      db.close();
+      reject(
+        transaction.error ?? new Error("Transação cancelada.")
+      );
+    };
 	});
+}
+
+export async function findAllCatechumens(): Promise<CatechumenResponse[]> {
+  const db = await openDb();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(
+      STORE_CATECHUMENS,
+      "readonly"
+    );
+
+    const store = transaction.objectStore(STORE_CATECHUMENS);
+    const request = store.getAll();
+
+    let catechumens: CatechumenResponse[] = [];
+
+    request.onsuccess = () => {
+      catechumens = request.result as CatechumenResponse[];
+    };
+
+    request.onerror = () => {
+      reject(
+        request.error ??
+          new Error("Erro ao buscar catequizandos.")
+      );
+    };
+
+    transaction.oncomplete = () => {
+      db.close();
+      resolve(catechumens);
+    };
+
+    transaction.onerror = () => {
+      db.close();
+      reject(
+        transaction.error ??
+          new Error("Erro ao consultar catequizandos.")
+      );
+    };
+  });
+}
+
+export async function findAllPendingAttendances(): Promise<CatechumenResponse[]> {
+  const db = await openDb();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(
+      STORE_PENDING_ATTENDANCES,
+      "readonly"
+    );
+
+    const request = transaction
+      .objectStore(STORE_PENDING_ATTENDANCES)
+      .getAll();
+
+    let catechumens: CatechumenResponse[] = [];
+
+    request.onsuccess = () => {
+      catechumens = request.result as CatechumenResponse[];
+    };
+
+    request.onerror = () => {
+      reject(
+        request.error ??
+          new Error("Erro ao buscar presenças locais.")
+      );
+    };
+
+    transaction.oncomplete = () => {
+      db.close();
+      resolve(catechumens);
+    };
+  });
 }
 
 export async function getOrCreateVault(

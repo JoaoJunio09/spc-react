@@ -166,6 +166,10 @@ const Indicators = ({
   )
 }
 
+// PRÓXIMA TAREFA:
+// TO-DO
+// verificar se possui presenças pendentes no IndexedDB, para sincronzar as presenças e finalizar registro de presenças.
+
 function Home() {
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const {

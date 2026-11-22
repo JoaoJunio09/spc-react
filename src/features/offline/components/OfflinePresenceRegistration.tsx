@@ -1,62 +1,102 @@
-import { CloudOff, Save, Search, ShieldCheck, WifiOff } from 'lucide-react';
-import type { CatechumenResponse } from '../../../data/catechumen/CatechumenResponse';
+import { ArrowLeft, CheckCircle2, CloudOff, Database, LogIn, Search, ShieldCheck, WifiOff } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import ConfirmDialog from '../../../components/feedback/ConfirmDialog/ConfirmDialog';
 import CatechumenCard from '../../registerPresence/components/CatechumenCard';
 import '../../registerPresence/styles/registerPresence.css';
-
-const offlineCatechumens: CatechumenResponse[] = [
-	{
-		id: 1,
-		firstName: 'Ana Carolina',
-		lastName: 'Souza',
-		birthDate: '2015-04-12',
-		communityOrParish: 'SAO_SEBASTIAO',
-		step: {
-			id: 1,
-			stepName: 'PRIMEIRA_ETAPA',
-			catechists: [{ id: 1, firstName: 'Maria', lastName: 'Aparecida' }],
-		},
-		currentFrequency: 0,
-		totalFrequency: 0,
-		presences: 0,
-		absences: 0,
-	},
-	{
-		id: 2,
-		firstName: 'João Pedro',
-		lastName: 'Almeida',
-		birthDate: '2014-08-23',
-		communityOrParish: 'SAO_SEBASTIAO',
-		step: {
-			id: 2,
-			stepName: 'EUCARISTIA_UM',
-			catechists: [{ id: 1, firstName: 'Maria', lastName: 'Aparecida' }],
-		},
-		currentFrequency: 0,
-		totalFrequency: 0,
-		presences: 0,
-		absences: 0,
-	},
-	{
-		id: 3,
-		firstName: 'Mariana Oliveira',
-		lastName: 'Lima',
-		birthDate: '2012-11-05',
-		communityOrParish: 'SAO_SEBASTIAO',
-		step: {
-			id: 3,
-			stepName: 'PRE_CRISMA',
-			catechists: [{ id: 2, firstName: 'José', lastName: 'Carlos' }],
-		},
-		currentFrequency: 0,
-		totalFrequency: 0,
-		presences: 0,
-		absences: 0,
-	},
-];
-
-const previewOnly = () => undefined;
+import useRegisterOffline from '../hooks/useRegisterOffline';
 
 function OfflinePresenceRegistration() {
+	const navigate = useNavigate();
+	const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+
+	const {
+		error,
+		search,
+		setSearch,
+		catechumensStored,
+		markPresence,
+		markAbsence,
+		clear,
+		isPresent,
+		countSelected,
+		reload,
+		confirm,
+		confirmed
+	} = useRegisterOffline();
+
+	const filteredCatechumens = useMemo(() => {
+		return catechumensStored.filter(catechumen => {
+			const matchesSearch =
+				`${catechumen.firstName} ${catechumen.lastName}`.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(search.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))
+			return matchesSearch;
+		});
+	}, [search, catechumensStored]);
+
+	if (confirmed) {
+		return (
+			<main className="register-presence-container flex min-h-[70vh] items-center justify-center px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
+				<section
+					className="relative w-full max-w-3xl overflow-hidden rounded-3xl border border-emerald-200 bg-white shadow-2xl shadow-emerald-950/10"
+					role="status"
+					aria-live="polite"
+				>
+					<div className="absolute inset-x-0 top-0 h-2 bg-gradient-to-r from-emerald-400 via-emerald-500 to-teal-500" />
+
+					<div className="px-6 py-10 text-center sm:px-10 sm:py-12">
+						<div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100 ring-8 ring-emerald-50">
+							<CheckCircle2 className="h-11 w-11 text-emerald-700" aria-hidden="true" />
+						</div>
+
+						<span className="mt-7 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-extrabold uppercase tracking-wide text-emerald-800">
+							<ShieldCheck className="h-4 w-4" aria-hidden="true" />
+							Salvamento concluído
+						</span>
+
+						<h1 className="mt-4 text-3xl font-black leading-tight text-slate-900 sm:text-4xl">
+							Presenças salvas com sucesso!
+						</h1>
+
+						<p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
+							{countSelected} {countSelected === 1 ? 'presença foi salva' : 'presenças foram salvas'} neste dispositivo e aguardam sincronização.
+						</p>
+
+						<div className="mt-8 grid gap-3 text-left sm:grid-cols-2">
+							<div className="flex gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+								<div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-700 shadow-sm">
+									<Database className="h-5 w-5" aria-hidden="true" />
+								</div>
+								<div>
+									<strong className="font-extrabold text-slate-900">Dados guardados localmente</strong>
+									<p className="mt-1 text-sm leading-relaxed text-slate-600">As presenças permanecerão neste navegador até a sincronização.</p>
+								</div>
+							</div>
+
+							<div className="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+								<div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-amber-800 shadow-sm">
+									<LogIn className="h-5 w-5" aria-hidden="true" />
+								</div>
+								<div>
+									<strong className="font-extrabold text-amber-950">Próximo passo</strong>
+									<p className="mt-1 text-sm leading-relaxed text-amber-900">Quando a conexão voltar, faça login para escolher a missa e sincronizar.</p>
+								</div>
+							</div>
+						</div>
+
+						<button
+							type="button"
+							onClick={() => navigate('/', { replace: true })}
+							className="cursor-pointer mt-8 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-base font-extrabold text-white shadow-lg shadow-emerald-900/20 transition hover:-translate-y-0.5 hover:bg-emerald-800 hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300 sm:w-auto"
+						>
+							<ArrowLeft className="h-5 w-5" aria-hidden="true" />
+							Voltar ao login
+						</button>
+					</div>
+				</section>
+			</main>
+		);
+	}
+
 	return (
 		<main className="register-presence-container pb-16">
 			<section
@@ -86,6 +126,14 @@ function OfflinePresenceRegistration() {
 				</div>
 			</section>
 
+			{error && (
+				<div>
+					Aconteceu um erro:
+					{error}
+					<button onClick={reload}>Tente novamente</button>
+				</div>
+			)}
+
 			<section
 				className="my-5 flex items-start gap-3 border-l-4 border-amber-400 bg-amber-50 px-4 py-4 text-amber-950"
 				aria-label="Informação sobre sincronização"
@@ -106,6 +154,8 @@ function OfflinePresenceRegistration() {
 				<div className="search-container">
 					<Search className="search-icon" aria-hidden="true" />
 					<input
+						value={search}
+						onChange={(e) => setSearch(e.target.value)}
 						type="search"
 						id="offline-catechumen-search"
 						placeholder="Digite o nome do catequizando"
@@ -114,36 +164,52 @@ function OfflinePresenceRegistration() {
 			</section>
 
 			<section className="attendance-section block" aria-labelledby="offline-catechumens-title">
-				<div className="section-header">
-					<div>
-						<p className="text-sm font-bold text-slate-500">Catequizandos disponíveis</p>
-						<h3 id="offline-catechumens-title" className="text-xl font-extrabold text-slate-900">
-							3 catequizandos
+				{search && (
+					<div className="section-header">
+						<h3 id="tituloListagem">
+							{search ? `Resultados para: ${search}` : 'Catequizandos'}
 						</h3>
+						<button
+							className="btn-clear"
+							id="reset"
+							onClick={clear}
+						>
+							Limpar Seleção
+						</button>
 					</div>
-					<button type="button" className="btn-clear">Limpar seleção</button>
-				</div>
-
+				)}
 				<div className="catequizandos-list" id="offline-catechumens-list">
-					{offlineCatechumens.map((catechumen, index) => (
+					{filteredCatechumens.map(catechumen => (
 						<CatechumenCard
 							key={catechumen.id}
 							catechumen={catechumen}
-							isPresent={index !== 1}
+							isPresent={isPresent(catechumen)}
 							isBlockButtonPresence={false}
-							handleMarkPresence={previewOnly}
-							handleMarkAbsence={previewOnly}
+							handleMarkPresence={markPresence}
+							handleMarkAbsence={markAbsence}
 						/>
 					))}
 				</div>
 			</section>
 
-			<div className="actions-footer">
-				<button type="button" className="btn-confirm-final">
-					<Save className="h-5 w-5" aria-hidden="true" />
-					Salvar registros offline
-				</button>
-			</div>
+			{countSelected && countSelected > 0 ? (
+				<div className="actions-footer" id="actions-footer">
+					<button type="button" className="btn-confirm-final" onClick={() => setIsConfirmOpen(true)}>
+						<i data-lucide="eye"></i>
+						<span id="countSelected">Salvar {countSelected} {countSelected === 1 ? 'registro' : 'registros'} off-line</span>
+					</button>
+				</div>
+			) : null}
+
+			<ConfirmDialog
+				open={isConfirmOpen}
+				onOpenChange={setIsConfirmOpen}
+				title="Confirmar registros offline?"
+				description={`Você selecionou ${countSelected} ${countSelected === 1 ? 'presença' : 'presenças'}. Deseja confirmar o salvamento offline? A missa será selecionada posteriormente, durante a sincronização.`}
+				confirmText="Salvar registros"
+				cancelText="Cancelar"
+				onConfirm={async () => confirm()}
+			/>
 		</main>
 	);
 }

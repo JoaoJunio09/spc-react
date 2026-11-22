@@ -20,10 +20,7 @@ function RegisterPresence() {
 	const [retroactiveModal, setRetroactiveModal] = useState<RetroactivePresenceModalType>({
 		openModal: false
 	});
-	const [isOpenAccordionSteps, setIsOpenAccordionSteps] = useState(false);
 	const [openClearDialog, setOpenClearDialog] = useState(false);
-
-	const accordionRef = useRef<HTMLDivElement | null>(null);
 
 	const { error: errorLoadSteps, loading: loadingSteps } = useLoadSteps();
 	const {
@@ -63,31 +60,8 @@ function RegisterPresence() {
 		}
 	}, [errorLoadSteps, loadingSteps, error]);
 
-	function handleAccordion() {
-		const accordion = accordionRef.current;
-
-		if (!accordion) return;
-
-		if (isOpenAccordionSteps) {
-			accordion.style.maxHeight = accordion.scrollHeight + 'px';
-
-			requestAnimationFrame(() => {
-				accordion.style.maxHeight = '0px';
-			});
-		}
-		else {
-			accordion.style.maxHeight = accordion.scrollHeight + 'px';
-		}
-
-		setIsOpenAccordionSteps(!isOpenAccordionSteps);
-	}
-
 	function handleSearchCatechumens(fullName: string) {
 		search(fullName);
-		if (isOpenAccordionSteps) {
-			setIsOpenAccordionSteps(false);
-			handleAccordion();
-		}
 	}
 
 	function handleMarkPresence(catechumen: CatechumenResponse) {
@@ -149,33 +123,6 @@ function RegisterPresence() {
 					/>
 				</div>
 			</section>
-
-			{/* <section className="accordion-section">
-				<div className="accordion-item">
-					<button
-						className="accordion-header"
-						onClick={handleAccordion}
-					>
-						<span>Turmas Disponíveis</span>
-						<ChevronDown />
-					</button>
-					<div
-						ref={accordionRef}
-						className="accordion-content"
-						id="accordionContent"
-					>
-						<div className="turmas-grid" id="listSteps">
-							{steps.map(step => (
-								<StepCard
-									key={step.id}
-									step={step}
-									handleListCatechumens={() => handleListCatechumens(step.id)}
-								/>
-							))}
-						</div>
-					</div>
-				</div>
-			</section> */}
 
 			<section
 				className="attendance-section"

@@ -3,13 +3,14 @@ import { toast } from "react-toastify";
 import { useAuthContext } from "../../../context/AuthContext";
 import type { AccountCredentials } from "../../../data/auth/AccountCredentials";
 import type { CatechistCredentials } from "../../../data/auth/CatechistCredentials";
+import type { CatechistResponse } from "../../../data/catechist/CatechistResponse";
+import type { CatechumenResponse } from "../../../data/catechumen/CatechumenResponse";
 import type { CommunityOrParish } from "../../../enums/CommunityOrParish";
 import AuthenticationError from "../../../exceptions/auth/AuthenticationError";
 import InternalServerError from "../../../exceptions/server/InternalServerError";
 import useCatechistService from "../../../hooks/useCatechistService";
-import type { CatechistResponse } from "../../../data/catechist/CatechistResponse";
 import useCatechumenService from "../../../hooks/useCatechumenService";
-import { findAllCatechumens, getOrCreateVault, saveCatechumens, type CatechumenLocal } from "../../../services/IndexedDb";
+import { findAllCatechumens, getOrCreateVault, saveCatechumens } from "../../../services/IndexedDb";
 
 function assingsCommunityOrParish(selectedCode: string): CommunityOrParish | null {
 	if (selectedCode === '0') return 'SAO_SEBASTIAO';
@@ -121,9 +122,6 @@ function useAuth({ loadCatechistOptions = false } = {}) {
 				credentials.catechistId
 			);
 
-			console.log("Vault atual:", offlineData.vaultId);
-			console.log("Catequizandos locais:", offlineData.catechumens);
-
 			toast.dismiss();
 		}
 		catch (err) {
@@ -159,18 +157,20 @@ function useAuth({ loadCatechistOptions = false } = {}) {
 		catechistId: number
 	): Promise<{
 		vaultId: string;
-		catechumens: CatechumenLocal[];
+		catechumens: CatechumenResponse[];
 	}> {
 		const vault = await getOrCreateVault(catechistId);
 
-		let catechumens = await findAllCatechumens(vault.vaultId);
+		let catechumens = await findAllCatechumens();
 
 		if (catechumens.length === 0) {
 			const remoteCatechumens = await catechumenService.getAll(undefined);
 
-			await saveCatechumens(vault.vaultId, remoteCatechumens);
+			console.log(remoteCatechumens)
 
-			catechumens = await findAllCatechumens(vault.vaultId);
+			await saveCatechumens(remoteCatechumens);
+
+			catechumens = await findAllCatechumens();
 		}
 
 		return {
