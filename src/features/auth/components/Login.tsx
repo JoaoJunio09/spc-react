@@ -1,87 +1,91 @@
 import { useEffect, useRef, useState } from 'react';
-import chapelPhoto from '../../../assets/acesso-spc-capela.jpg';
 import parishCrest from '../../../assets/brasao_paroquia.png';
 import LoginCatechist from './LoginCatechist';
 import LoginCoordinatorOrAdmin from './LoginCoordinatorOrAdmin';
 import LoginSelector, { type LoginProfile } from './LoginSelector';
 
 const accessTitles: Record<LoginProfile, string> = {
-	Catechist: 'Acesso do catequista',
-	Coordinator: 'Acesso da coordenação',
-	Admin: 'Acesso do pároco',
+  Catechist: 'Acesso do catequista',
+  Coordinator: 'Acesso da coordenação',
+  Admin: 'Acesso do pároco',
 };
 
 function Login() {
-	const [profile, setProfile] = useState<LoginProfile | null>(null);
-	const accessHeadingRef = useRef<HTMLHeadingElement>(null);
-	const focusOnChange = useRef(false);
+  const [profile, setProfile] = useState<LoginProfile | null>(null);
+  const accessHeadingRef = useRef<HTMLHeadingElement>(null);
+  const focusOnChange = useRef(false);
 
-	useEffect(() => {
-		if (!focusOnChange.current) return;
-		accessHeadingRef.current?.focus();
-		focusOnChange.current = false;
-	}, [profile]);
+  useEffect(() => {
+    if (!focusOnChange.current) return;
+    accessHeadingRef.current?.focus();
+    focusOnChange.current = false;
+  }, [profile]);
 
-	function changeProfile(nextProfile: LoginProfile | null) {
-		focusOnChange.current = true;
-		setProfile(nextProfile);
-	}
+  function changeProfile(nextProfile: LoginProfile | null) {
+    focusOnChange.current = true;
+    setProfile(nextProfile);
+  }
 
-	return (
-		<div className="flex min-h-svh flex-col bg-white text-slate-900 [color-scheme:light]">
-			<header className="border-b border-stone-200">
-				<div className="mx-auto flex max-w-7xl items-center gap-3.5 px-5 py-4 sm:px-10 lg:px-12">
-					<img src={parishCrest} alt="" className="h-11 w-10 shrink-0 object-contain" />
-					<div className="min-w-0">
-						<p className="text-xl leading-tight font-extrabold tracking-tight">SPC</p>
-						<p className="mt-0.5 text-sm leading-snug font-medium text-slate-600">
-							Sistema de Presença da Catequese
-						</p>
-					</div>
-				</div>
-			</header>
+  return (
+    <div className="h-svh overflow-y-auto [scrollbar-gutter:stable] bg-[#fffbeb] text-[#1e293b] [color-scheme:light]">
+      <div className="h-2 bg-[#92400e]" aria-hidden="true" />
+      <main className="mx-auto flex min-h-[calc(100svh-0.5rem)] w-full max-w-5xl flex-col justify-center px-4 py-6 sm:px-8 sm:py-8">
+        <div className="min-h-[760px] overflow-hidden rounded-2xl border border-[#fde68a] bg-white shadow-[0_18px_55px_-35px_#92400e80] sm:min-h-[700px] lg:min-h-[640px]">
+          <header className="flex items-center gap-4 border-b border-[#fef3c7] px-6 py-5 sm:px-10 sm:py-7">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#fffbeb]">
+              <img src={parishCrest} alt="" className="h-11 w-11 object-contain" />
+            </span>
+            <div>
+              <p className="text-xl font-black tracking-[0.08em] text-[#92400e]">SPC</p>
+              <p className="text-sm font-medium leading-snug text-[#64748b] sm:text-base">Sistema de Presença da Catequese</p>
+            </div>
+          </header>
 
-			<main className="mx-auto grid w-full max-w-7xl grow px-5 py-8 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center lg:gap-16 lg:px-12 lg:py-10">
-				<section className="mx-auto w-full max-w-lg lg:mx-0" aria-labelledby="access-title">
-					<div className="mb-6 sm:mb-8">
-						<div className="mb-5 h-1 w-11 bg-amber-600" aria-hidden="true" />
-						<h1
-							ref={accessHeadingRef}
-							id="access-title"
-							tabIndex={-1}
-							className="text-3xl leading-tight font-extrabold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-800 sm:text-4xl lg:text-5xl"
-						>
-							{profile ? accessTitles[profile] : 'Entrar no SPC'}
-						</h1>
-						{profile === null && (
-							<p className="mt-2.5 text-base leading-relaxed text-slate-600">
-								Escolha seu perfil para continuar.
-							</p>
-						)}
-					</div>
+          <div className="grid min-h-[655px] items-stretch sm:min-h-[595px] lg:min-h-[535px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+            <div className="flex flex-col justify-center border-b border-[#fef3c7] bg-[#fffbeb] px-6 py-9 sm:px-10 sm:py-12 lg:border-r lg:border-b-0 lg:px-12 lg:py-16">
+              <div className="mb-7 h-1 w-12 rounded-full bg-[#f59e0b]" aria-hidden="true" />
+              <p className="mb-3 text-sm font-bold tracking-[0.14em] text-[#92400e] uppercase">Área de acesso</p>
+              <h1 className="max-w-md text-4xl leading-[1.12] font-bold tracking-tight text-[#92400e] sm:text-5xl">
+                Um espaço para cuidar da catequese.
+              </h1>
+              <p className="mt-6 max-w-sm text-lg leading-relaxed text-[#475569]">
+                Selecione seu perfil e entre no sistema.
+              </p>
+            </div>
 
-					{profile === null ? (
-						<LoginSelector onSelectLogin={changeProfile} />
-					) : (
-						<>
-							{profile === 'Catechist' ? <LoginCatechist /> : <LoginCoordinatorOrAdmin />}
-							<button
-								type="button"
-								onClick={() => changeProfile(null)}
-								className="mt-4 inline-flex min-h-12 cursor-pointer items-center rounded-md px-1.5 text-base font-bold text-amber-900 underline decoration-amber-500 underline-offset-4 hover:bg-amber-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800"
-							>
-								Trocar de perfil
-							</button>
-						</>
-					)}
-				</section>
-
-				<div className="relative hidden min-h-[35rem] self-stretch overflow-hidden rounded-2xl bg-stone-100 lg:block" aria-hidden="true">
-					<img src={chapelPhoto} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[center_46%]" />
-				</div>
-			</main>
-		</div>
-	);
+            <section className="px-6 py-9 sm:px-10 sm:py-12 lg:px-12 lg:py-16" aria-labelledby="access-title">
+              <div className="mx-auto max-w-lg">
+                <h2
+                  ref={accessHeadingRef}
+                  id="access-title"
+                  tabIndex={-1}
+                  className="text-2xl leading-tight font-bold tracking-tight text-[#92400e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#92400e] sm:text-3xl"
+                >
+                  {profile ? accessTitles[profile] : 'Como deseja entrar?'}
+                </h2>
+                <div className="mt-6">
+                  {profile === null ? (
+                    <LoginSelector onSelectLogin={changeProfile} />
+                  ) : (
+                    <>
+                      {profile === 'Catechist' ? <LoginCatechist /> : <LoginCoordinatorOrAdmin />}
+                      <button
+                        type="button"
+                        onClick={() => changeProfile(null)}
+                        className="mt-6 inline-flex min-h-11 cursor-pointer items-center text-base font-bold text-[#b45309] underline decoration-[#f59e0b] underline-offset-4 hover:text-[#92400e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#92400e]"
+                      >
+                        Trocar de perfil
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
 }
 
 export default Login;

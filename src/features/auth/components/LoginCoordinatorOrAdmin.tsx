@@ -28,7 +28,7 @@ function LoginCoordinatorOrAdmin() {
 					spellCheck="false"
 					value={authCoordinatorOrAdminData.username}
 					onChange={handleOnChange}
-					className="min-h-14 w-full rounded-lg border border-slate-400 bg-slate-50 px-4 py-3 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800"
+					className="min-h-14 w-full rounded-lg border border-slate-400 bg-slate-50 px-4 py-3 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
 				/>
 			</div>
 
@@ -45,12 +45,12 @@ function LoginCoordinatorOrAdmin() {
 						autoComplete="current-password"
 						value={authCoordinatorOrAdminData.password}
 						onChange={handleOnChange}
-						className="min-h-14 min-w-0 flex-1 rounded-lg border border-slate-400 bg-slate-50 px-4 py-3 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800"
+						className="min-h-14 min-w-0 flex-1 rounded-lg border border-slate-400 bg-slate-50 px-4 py-3 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
 					/>
 					<button
 						type="button"
 						onClick={() => setShowPassword((current) => !current)}
-						className="min-h-14 min-w-23 shrink-0 cursor-pointer rounded-lg border border-slate-400 px-3 text-sm font-bold text-slate-800 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800"
+						className="min-h-14 min-w-23 shrink-0 cursor-pointer rounded-lg border border-slate-400 px-3 text-sm font-bold text-slate-800 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
 						aria-controls="password"
 					>
 						{showPassword ? 'Ocultar' : 'Mostrar'}<span className="sr-only"> senha</span>
@@ -66,12 +66,12 @@ function LoginCoordinatorOrAdmin() {
 			)}
 
 			<button
-				disabled={loading}
-				type="submit"
-				className="min-h-14 w-full cursor-pointer rounded-lg bg-amber-400 px-5 text-base font-extrabold text-slate-950 transition-colors hover:bg-amber-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 disabled:cursor-not-allowed disabled:opacity-65"
-			>
-				{loading ? 'Entrando…' : 'Entrar no SPC'}
-			</button>
+        disabled={loading}
+        type="submit"
+        className="min-h-14 w-full cursor-pointer rounded-lg bg-amber-500 px-5 text-base font-extrabold text-white transition-colors hover:bg-amber-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:cursor-not-allowed disabled:opacity-65"
+      >
+        {loading ? 'Entrando…' : 'Entrar no SPC'}
+      </button>
 		</form>
 	);
 }

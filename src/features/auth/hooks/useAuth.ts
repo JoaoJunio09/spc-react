@@ -53,8 +53,7 @@ function useAuth({ loadCatechistOptions = false } = {}) {
 		}));
 	}
 
-	function handleOnSelect(e: React.ChangeEvent<HTMLSelectElement>) {
-		const { name, value } = e.target;
+	function handleOnSelect(name: keyof AuthCatechistData, value: string) {
 		setAuthCatechistData((prev) => ({
 			...prev,
 			[name]: value

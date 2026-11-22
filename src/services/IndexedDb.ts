@@ -189,3 +189,60 @@ export async function getOrCreateVault(
 		}
 	});
 }
+
+
+export async function getOfflineVaultId(): Promise<string | null> {
+  const db = await openDb();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE_VAULTS, "readonly");
+    const store = transaction.objectStore(STORE_VAULTS);
+    const request = store.getAll();
+
+    let vaults: VaultLocal[] = [];
+
+    request.onsuccess = () => {
+      vaults = request.result as VaultLocal[];
+    };
+
+    request.onerror = () => {
+      reject(
+        request.error ?? new Error("Erro ao localizar o cofre local.")
+      );
+    };
+
+    transaction.oncomplete = () => {
+      db.close();
+
+      if (vaults.length === 0) {
+        resolve(null);
+        return;
+      }
+
+      if (vaults.length > 1) {
+        reject(
+          new Error("Foi encontrado mais de um cofre neste navegador.")
+        );
+        return;
+      }
+
+      resolve(vaults[0].vaultId);
+    };
+
+    transaction.onerror = () => {
+      db.close();
+
+      reject(
+        transaction.error ?? new Error("Erro ao consultar o cofre local.")
+      );
+    };
+
+    transaction.onabort = () => {
+      db.close();
+
+      reject(
+        transaction.error ?? new Error("Consulta ao cofre foi cancelada.")
+      );
+    };
+  });
+}
