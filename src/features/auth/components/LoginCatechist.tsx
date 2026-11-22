@@ -1,94 +1,86 @@
-import { ArrowLeft } from "lucide-react";
-import ErrorMessage from "../../../components/feedback/ErrorMessage";
-import useAuth from "../hooks/useAuth";
-import type { onLoginSelectorProps } from "./Login";
-import LoginFooter from "./LoginFooter";
-import LoginHeader from "./LoginHeader";
+import { ChevronDown } from 'lucide-react';
+import ErrorMessage from '../../../components/feedback/ErrorMessage';
+import RetryButton from '../../../components/feedback/RetryButton';
+import useAuth from '../hooks/useAuth';
 
-function LoginCatechist({ onSelectLogin }: onLoginSelectorProps) {
-	const { catechists, signInCatechist, handleOnSelect, authCatechistData, loading, error } = useAuth();
+function LoginCatechist() {
+	const {
+		catechists,
+		signInCatechist,
+		handleOnSelect,
+		authCatechistData,
+		loading,
+		error,
+	} = useAuth({ loadCatechistOptions: true });
+
+	function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+		void signInCatechist();
+	}
 
 	return (
-		<div className="max-w-[400px] w-full bg-white p-10 rounded-[20px] shadow-[0_20px_25px_-5px_rgba(15,23,42,0.08),0_10px_10px_-5px_rgba(15,23,42,0.03)] border border-slate-200 flex flex-col gap-6 relative transition-transform duration-500 ease-out">
-			<LoginHeader
-				title="Acesso do Catequista" 
-				subTitle="Selecione seu nome e informe o código da paróquia." 
-			/>
-
-			<form className="flex flex-col gap-5 text-left" onSubmit={(e) => e.preventDefault()}>
-				{/* Campo Seletor Catequista */}
-				<div className="flex flex-col gap-2">
-					<label htmlFor="catechist-select" className="text-[0.85rem] font-bold text-[#1E293B]">Selecione seu nome</label>
-					<div className="relative flex items-center">
-						<select
-							id="catechistId" 
-							name="catechistId"
-							required
-							value={authCatechistData.catechistId}
-							onChange={handleOnSelect} 
-							className="w-full py-[14px] pl-11 pr-11 border-[1.5px] border-slate-200 rounded-xl bg-slate-50 text-[#1E293B] text-[0.95rem] font-medium outline-none transition-all duration-200 focus:border-[#F59E0B] focus:bg-white focus:ring-4 focus:ring-[#F59E0B]/12 appearance-none"
-						>
-							<option value="" disabled>Quem é você?</option>							
-							{catechists.map(catechist => (
-								<option key={catechist.id} value={catechist.id}>
-									{catechist.firstName} {catechist.lastName}
-								</option>
-							))}
-						</select>
-						<span className="absolute right-4 pointer-events-none text-[#64748B] text-xs">▼</span>
-					</div>
+		<form className="grid gap-5" onSubmit={handleSubmit}>
+			<div>
+				<label htmlFor="catechistId" className="mb-2 block text-sm font-extrabold text-slate-800">
+					Seu nome
+				</label>
+				<div className="relative">
+					<select
+						id="catechistId"
+						name="catechistId"
+						required
+						value={authCatechistData.catechistId}
+						onChange={handleOnSelect}
+						className="min-h-14 w-full appearance-none rounded-lg border border-slate-400 bg-slate-50 py-2 px-4 pr-10 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800"
+					>
+						<option value="" disabled>Selecione seu nome</option>
+						{catechists.map((catechist) => (
+							<option key={catechist.id} value={catechist.id}>
+								{catechist.firstName} {catechist.lastName}
+							</option>
+						))}
+					</select>
+					<ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" aria-hidden="true" />
 				</div>
+			</div>
 
-				{/* Campo Código da Paróquia */}
-				<div className="flex flex-col gap-2">
-					<label htmlFor="parish-code" className="text-[0.85rem] font-bold text-[#1E293B]">Selecione a Paróquia/Comunidade</label>
-					<div className="relative flex items-center">
-						<select
-							id="code" 
-							name="code"
-							required
-							value={authCatechistData.code}
-							onChange={handleOnSelect}
-							className="w-full py-[14px] pl-11 pr-11 border-[1.5px] border-slate-200 rounded-xl bg-slate-50 text-[#1E293B] text-[0.95rem] font-medium outline-none transition-all duration-200 focus:border-[#F59E0B] focus:bg-white focus:ring-4 focus:ring-[#F59E0B]/12 appearance-none"
-						>
-							<option value="" disabled>Onde você dá catequese?</option>
-							<option value="0">São Sebastião</option>
-							<option value="1">Dívino Espríto Santo</option>
-						</select>
-						<span className="absolute right-4 pointer-events-none text-[#64748B] text-xs">▼</span>
-					</div>
+			<div>
+				<label htmlFor="code" className="mb-2 block text-sm font-extrabold text-slate-800">
+					Paróquia ou comunidade
+				</label>
+				<div className="relative">
+					<select
+						id="code"
+						name="code"
+						required
+						value={authCatechistData.code}
+						onChange={handleOnSelect}
+						className="min-h-14 w-full appearance-none rounded-lg border border-slate-400 bg-slate-50 py-2 px-4 pr-10 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800"
+					>
+						<option value="" disabled>Selecione onde atua</option>
+						<option value="0">São Sebastião</option>
+						<option value="1">Divino Espírito Santo</option>
+					</select>
+					<ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" aria-hidden="true" />
 				</div>
+			</div>
 
-				{error && (
-					<ErrorMessage
-						title="Não foi possível entrar"
-						message={error}
-					/>
-				)}
+			{error && (
+				<div className="grid gap-2">
+					<ErrorMessage title="Não foi possível entrar" message={error} />
+					<RetryButton onRetry={() => void signInCatechist()} disabled={loading} />
+				</div>
+			)}
 
-				{/* Botão Entrar */}
-				<button
-					disabled={loading}
-					type="submit"
-					className="w-full bg-gradient-to-br from-[#F59E0B] to-[#EA580C] text-white border-none py-[14px] rounded-xl text-base font-extrabold cursor-pointer shadow-lg shadow-[#EA580C]/20 transition-all duration-200 hover:-translate-y-[2px] hover:shadow-xl hover:shadow-[#EA580C]/30 hover:brightness-[1.05] flex items-center justify-center gap-2"
-					onClick={signInCatechist}
-				>
-					{loading ? 'Entrando...' : (error ? 'Tentar novamente' : 'Entrar no Sistema')}
-				</button>
-
-				{/* Botão Voltar */}
-				<button
-					type="button"
-					className="w-full bg-none border-[1.5px] border-slate-200 text-[#64748B] py-3 rounded-xl text-[0.9rem] font-bold cursor-pointer transition-all duration-200 hover:bg-slate-100 hover:text-[#1E293B] hover:border-slate-300 flex items-center justify-center gap-2"
-					onClick={() => onSelectLogin(null)}
-				>
-					<ArrowLeft className="w-4 h-4" /> Voltar para seleção de perfil
-				</button>
-			</form>
-
-			<LoginFooter />
-		</div>
-	)
+			<button
+				disabled={loading}
+				type="submit"
+				className="min-h-14 w-full cursor-pointer rounded-lg bg-amber-400 px-5 text-base font-extrabold text-slate-950 transition-colors hover:bg-amber-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 disabled:cursor-not-allowed disabled:opacity-65"
+			>
+				{loading ? 'Entrando…' : 'Entrar no SPC'}
+			</button>
+		</form>
+	);
 }
 
 export default LoginCatechist;

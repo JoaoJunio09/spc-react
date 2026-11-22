@@ -18,7 +18,7 @@ function ErrorMessage({
 				<CircleAlert className="mt-0.5 h-5 w-5 shrink-0 text-red-600" aria-hidden="true" />
 				<div>
 					<p className="text-sm font-extrabold text-red-900">{title}</p>
-					<p className="mt-1 text-xs font-medium leading-relaxed text-red-700">{message}</p>
+					<p className="mt-1 text-sm font-medium leading-relaxed text-red-700">{message}</p>
 				</div>
 			</div>
 		</div>

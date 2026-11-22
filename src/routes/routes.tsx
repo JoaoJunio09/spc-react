@@ -5,6 +5,7 @@ import ConfirmPresencePage from "../pages/features/ConfirmPresencePage";
 import HomePage from "../pages/features/HomePage";
 import LoginPage from "../pages/features/LoginPage";
 import MassesPage from "../pages/features/MassesPage";
+import OfflinePresencePage from "../pages/features/OfflinePresencePage";
 import RegisterPresencePage from "../pages/features/RegisterPresencePage";
 import SettingsPage from "../pages/features/SettingsPage";
 import StepsAndCatechistsPage from "../pages/features/StepsAndCatechistsPage";
@@ -46,6 +47,8 @@ function RoutesApp() {
 								<Route path="/etapas-e-catequistas" element={<StepsAndCatechistsPage />} />
 								<Route path="/missas" element={<MassesPage />} />
 							</Route>
+
+							<Route path="/presencas/offline" element={<OfflinePresencePage />} />
 
 							<Route element={<ProtectedRoute roles={['ROLE_CATECHIST', 'ROLE_COORDINATOR', 'ROLE_ADMIN', 'ROLE_PRIEST']} />}>
 								<Route path="/inicio" element={<HomePage />} />

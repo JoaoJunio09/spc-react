@@ -27,7 +27,7 @@ type AuthCoordinatorOrAdminData = {
 	password: string
 }
 
-function useAuth() {
+function useAuth({ loadCatechistOptions = false } = {}) {
 	const [catechists, setCatechists] = useState<CatechistResponse[] | []>([]);
 	const [authCatechistData, setAuthCatechistData] = useState<AuthCatechistData>({
 		catechistId: '',
@@ -142,19 +142,19 @@ function useAuth() {
 	}
 
 	useEffect(() => {
-		loadCatechists();
-	}, []);
+		if (!loadCatechistOptions) return;
 
-	async function loadCatechists() {
-		try {
-			setError(null);
-			const data: CatechistResponse[] = await catechistService.getAll({});
-			setCatechists(data);
-		}
-		catch (err) {
-			setError('Erro ao carregar os Catequistas');
-		}
-	}
+		let active = true;
+		void catechistService.getAll({}).then((data) => {
+			if (active) setCatechists(data);
+		}).catch(() => {
+			if (active) setError('Não foi possível carregar a lista de catequistas.');
+		});
+
+		return () => {
+			active = false;
+		};
+	}, [catechistService, loadCatechistOptions]);
 
 	async function prepareCatechumensOffline(
 		catechistId: number

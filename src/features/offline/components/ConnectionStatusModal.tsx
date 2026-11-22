@@ -8,9 +8,15 @@ type ConnectionStatusModalProps = {
 	open: boolean;
 	status: ConnectionStatus;
 	onOpenChange(open: boolean): void;
+	onContinueOffline(): void;
 };
 
-function ConnectionStatusModal({ open, status, onOpenChange }: ConnectionStatusModalProps) {
+function ConnectionStatusModal({
+	open,
+	status,
+	onOpenChange,
+	onContinueOffline,
+}: ConnectionStatusModalProps) {
 	const isOffline = status === 'offline';
 	const title = isOffline ? 'Você está sem conexão' : 'Sua conexão está instável';
 	const statusLabel = isOffline ? 'Sem conexão com a internet' : 'Conexão instável';
@@ -65,7 +71,11 @@ function ConnectionStatusModal({ open, status, onOpenChange }: ConnectionStatusM
 						</Dialog.Close>
 
 						<Dialog.Close asChild>
-							<button type="button" className="connection-status-modal__continue">
+							<button
+								type="button"
+								className="connection-status-modal__continue"
+								onClick={onContinueOffline}
+							>
 								Prosseguir offline
 							</button>
 						</Dialog.Close>

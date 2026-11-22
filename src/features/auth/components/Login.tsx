@@ -1,104 +1,87 @@
-import { ArrowDownRight, ArrowRight, CalendarDays, Check, HeartHandshake } from 'lucide-react';
-import { useState } from 'react';
-import '../styles/newHome.css';
+import { useEffect, useRef, useState } from 'react';
+import chapelPhoto from '../../../assets/acesso-spc-capela.jpg';
+import parishCrest from '../../../assets/brasao_paroquia.png';
 import LoginCatechist from './LoginCatechist';
 import LoginCoordinatorOrAdmin from './LoginCoordinatorOrAdmin';
-import LoginSelector from './LoginSelector';
+import LoginSelector, { type LoginProfile } from './LoginSelector';
 
-export type SelectorType = 'Catechist' | 'Coordinator' | 'Admin' | null;
-
-export type onLoginSelectorProps = {
-  onSelectLogin: (param: SelectorType) => void;
-  roleCoordinatorOrAdmin?: 'Coordenação' | 'Pároco';
+const accessTitles: Record<LoginProfile, string> = {
+	Catechist: 'Acesso do catequista',
+	Coordinator: 'Acesso da coordenação',
+	Admin: 'Acesso do pároco',
 };
 
 function Login() {
-  const [selector, setSelector] = useState<SelectorType>(null);
+	const [profile, setProfile] = useState<LoginProfile | null>(null);
+	const accessHeadingRef = useRef<HTMLHeadingElement>(null);
+	const focusOnChange = useRef(false);
 
-  function handleSelect(selected: SelectorType) {
-    setSelector(selected);
-  }
+	useEffect(() => {
+		if (!focusOnChange.current) return;
+		accessHeadingRef.current?.focus();
+		focusOnChange.current = false;
+	}, [profile]);
 
-  function renderAccess() {
-    if (selector === 'Catechist') {
-      return <LoginCatechist onSelectLogin={handleSelect} />;
-    }
-    if (selector === 'Coordinator' || selector === 'Admin') {
-      return (
-        <LoginCoordinatorOrAdmin
-          onSelectLogin={handleSelect}
-          roleCoordinatorOrAdmin={selector === 'Coordinator' ? 'Coordenação' : 'Pároco'}
-        />
-      );
-    }
-    return <LoginSelector onSelectLogin={handleSelect} />;
-  }
+	function changeProfile(nextProfile: LoginProfile | null) {
+		focusOnChange.current = true;
+		setProfile(nextProfile);
+	}
 
-  return (
-    <div className="spc-new-home">
-      <header className="spc-new-home__header">
-        <a href="#inicio" className="spc-new-home__brand" aria-label="SPC — voltar ao início">
-          <span className="spc-new-home__brand-name">spc<span>.</span></span>
-          <span className="spc-new-home__brand-detail">Sistema de Presença<br />da Catequese</span>
-        </a>
-        <a href="#acesso" className="spc-new-home__header-action">Acessar <ArrowRight size={17} /></a>
-      </header>
+	return (
+		<div className="flex min-h-svh flex-col bg-white text-slate-900 [color-scheme:light]">
+			<header className="border-b border-stone-200">
+				<div className="mx-auto flex max-w-7xl items-center gap-3.5 px-5 py-4 sm:px-10 lg:px-12">
+					<img src={parishCrest} alt="" className="h-11 w-10 shrink-0 object-contain" />
+					<div className="min-w-0">
+						<p className="text-xl leading-tight font-extrabold tracking-tight">SPC</p>
+						<p className="mt-0.5 text-sm leading-snug font-medium text-slate-600">
+							Sistema de Presença da Catequese
+						</p>
+					</div>
+				</div>
+			</header>
 
-      <main>
-        <section className="spc-new-home__hero" id="inicio" aria-labelledby="spc-hero-title">
-          <div className="spc-new-home__hero-copy">
-            <span className="spc-new-home__eyebrow"><span className="spc-new-home__eyebrow-line" /> Feito para a catequese</span>
-            <h1 id="spc-hero-title">Cada encontro<br />é um <span>novo começo.</span></h1>
-            <p>Um espaço para organizar a caminhada, registrar presenças e acompanhar cada catequizando de perto.</p>
-            <div className="spc-new-home__hero-actions">
-              <a href="#acesso" className="spc-new-home__primary-action">Entrar no SPC <ArrowRight size={19} /></a>
-              <a href="#recursos" className="spc-new-home__secondary-action">Explorar a página <ArrowDownRight size={18} /></a>
-            </div>
-            <div className="spc-new-home__hero-caption"><span className="spc-new-home__caption-icon"><HeartHandshake size={18} /></span> Tecnologia a serviço de quem cuida.</div>
-          </div>
+			<main className="mx-auto grid w-full max-w-7xl grow px-5 py-8 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center lg:gap-16 lg:px-12 lg:py-10">
+				<section className="mx-auto w-full max-w-lg lg:mx-0" aria-labelledby="access-title">
+					<div className="mb-6 sm:mb-8">
+						<div className="mb-5 h-1 w-11 bg-amber-600" aria-hidden="true" />
+						<h1
+							ref={accessHeadingRef}
+							id="access-title"
+							tabIndex={-1}
+							className="text-3xl leading-tight font-extrabold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-800 sm:text-4xl lg:text-5xl"
+						>
+							{profile ? accessTitles[profile] : 'Entrar no SPC'}
+						</h1>
+						{profile === null && (
+							<p className="mt-2.5 text-base leading-relaxed text-slate-600">
+								Escolha seu perfil para continuar.
+							</p>
+						)}
+					</div>
 
-          <div className="spc-new-home__art" aria-hidden="true">
-            <div className="spc-new-home__art-sun" />
-            <div className="spc-new-home__art-arch">
-              <div className="spc-new-home__art-cross" />
-              <span>Presença em cada passo</span>
-            </div>
-            <div className="spc-new-home__art-card spc-new-home__art-card--calendar">
-              <div className="spc-new-home__art-card-head"><CalendarDays size={17} /> Encontros</div>
-              <div className="spc-new-home__art-calendar"><i>SEG</i><i>TER</i><i>QUA</i><i>QUI</i><i>SEX</i><i>SÁB</i><i>DOM</i><b>·</b><b>·</b><b>·</b><b>·</b><b>·</b><b className="is-active">✓</b><b>·</b></div>
-            </div>
-            <div className="spc-new-home__art-card spc-new-home__art-card--presence">
-              <span className="spc-new-home__art-check"><Check size={18} strokeWidth={3} /></span>
-              <div><strong>Presenças</strong><small>Uma caminhada acompanhada</small></div>
-            </div>
-            <div className="spc-new-home__art-lines" />
-          </div>
-        </section>
+					{profile === null ? (
+						<LoginSelector onSelectLogin={changeProfile} />
+					) : (
+						<>
+							{profile === 'Catechist' ? <LoginCatechist /> : <LoginCoordinatorOrAdmin />}
+							<button
+								type="button"
+								onClick={() => changeProfile(null)}
+								className="mt-4 inline-flex min-h-12 cursor-pointer items-center rounded-md px-1.5 text-base font-bold text-amber-900 underline decoration-amber-500 underline-offset-4 hover:bg-amber-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800"
+							>
+								Trocar de perfil
+							</button>
+						</>
+					)}
+				</section>
 
-        <section className="spc-new-home__features" id="recursos" aria-label="O que você pode fazer no SPC">
-          <div className="spc-new-home__features-inner">
-            <div><span>01 / ORGANIZE</span><strong>Encontros em ordem.</strong><p>Mais clareza para o dia a dia da catequese.</p></div>
-            <div><span>02 / REGISTRE</span><strong>Presenças sem complicar.</strong><p>Registros simples para cada celebração.</p></div>
-            <div><span>03 / ACOMPANHE</span><strong>Olhe para cada história.</strong><p>Informações para acompanhar a caminhada.</p></div>
-          </div>
-        </section>
-
-        <section className="spc-new-home__access" id="acesso" aria-labelledby="spc-access-title">
-          <div className="spc-new-home__access-heading">
-            <span className="spc-new-home__section-kicker">ÁREA DE ACESSO</span>
-            <h2 id="spc-access-title">Seu lugar na catequese começa aqui.</h2>
-            <p>{selector ? 'Informe seus dados para continuar.' : 'Escolha seu perfil para continuar.'}</p>
-          </div>
-          <div className="spc-new-home__access-content">{renderAccess()}</div>
-        </section>
-      </main>
-
-      <footer className="spc-new-home__footer">
-        <span><strong>spc.</strong> Sistema de Presença da Catequese</span>
-        <span>Feito para caminhar junto.</span>
-      </footer>
-    </div>
-  );
+				<div className="relative hidden min-h-[35rem] self-stretch overflow-hidden rounded-2xl bg-stone-100 lg:block" aria-hidden="true">
+					<img src={chapelPhoto} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[center_46%]" />
+				</div>
+			</main>
+		</div>
+	);
 }
 
 export default Login;
