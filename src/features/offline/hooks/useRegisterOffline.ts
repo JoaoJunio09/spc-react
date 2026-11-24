@@ -74,6 +74,7 @@ export default function useRegisterOffline() {
 
 	async function confirm(): Promise<void> {
 		setLoading(true);
+		setError(null);
 		try {
 			await Promise.all(
 				catechumensPresent.map((catechumen) =>

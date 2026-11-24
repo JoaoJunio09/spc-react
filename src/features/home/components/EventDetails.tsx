@@ -7,11 +7,13 @@ import { UtilsDate } from "../../../utils/UtilsDate";
 import type { Event } from "../hooks/useLoadEvent";
 
 type NoMassesEmptyStateProps = {
-	message: string | undefined
+	message: string | undefined,
+	description?: string
 }
 
-const NoMassesEmptyState = ({
-	message
+export const NoMassesEmptyState = ({
+	message,
+	description = 'Não há missas cadastradas ou agendadas para exibição.'
 }: NoMassesEmptyStateProps) => {
 	return (
 		<div className='w-full rounded-2.5xl border p-8 sm:p-12 md:p-16 shadow-sm transition-all duration-300 text-center flex flex-col items-center justify-center group border-amber-100 bg-amber-50/10 hover:border-amber-200/60'>
@@ -27,7 +29,7 @@ const NoMassesEmptyState = ({
 			</h3>
 
 			<p className="text-sm sm:text-base text-slate-500 font-medium leading-relaxed max-w-md mb-6">
-				Não há missas cadastradas ou agendadas para exibição.
+				{description}
 			</p>
 
 			{/* Divider Dot */}
@@ -53,9 +55,8 @@ const PresenceSummaryModal = ({
 	titleLiturgicalCalendar,
 	onClose
 }: PresenceSummaryModalProps) => {
-	if (!titleLiturgicalCalendar) return;
-
 	const navigate = useNavigate();
+	if (!titleLiturgicalCalendar) return;
 
 	function handleCheckCatechumensPresent(titleLiturgicalCalendar: string) {
 		sessionStorage.setItem('@check_catechumens_present', titleLiturgicalCalendar);
@@ -171,10 +172,11 @@ const PresenceSummaryModal = ({
 
 type EventDetailsProps = {
 	events: Event[] | [],
-	loading: boolean
+	loading: boolean,
+	mode?: 'home' | 'listing'
 }
 
-function EventDetails({ events, loading }: EventDetailsProps) {
+function EventDetails({ events, loading, mode = 'home' }: EventDetailsProps) {
 	const [openSummaryModal, setOpenSummaryModal] = useState(false);
 	const [summary, setSummary] = useState<PresenceUserSummary[]>([]);
 	const [titleLiturgicalCalendar, setTitleLiturgicalCalendar] = useState<string | undefined>('');
@@ -220,7 +222,7 @@ function EventDetails({ events, loading }: EventDetailsProps) {
 										<Church className="w-3.5 h-3.5 text-amber-600" />
 										Missa
 									</span>
-									<span className="text-xs font-bold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-md">Atividade Recente</span>
+								{mode === 'home' && <span className="text-xs font-bold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-md">Atividade Recente</span>}
 								</div>
 
 								<h4 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight">
@@ -266,8 +268,20 @@ function EventDetails({ events, loading }: EventDetailsProps) {
 
 							</div>
 
+							{mode === 'listing' && (
+								<div className="pt-2">
+									<button
+										type="button"
+										className="cursor-pointer w-full h-13 bg-gradient-to-r from-amber-500 to-orange-600 text-white rounded-xl font-extrabold text-sm sm:text-base flex items-center justify-center gap-2.5 shadow-md shadow-orange-500/10"
+									>
+										<ClipboardCheck className="w-5.5 h-5.5" />
+										Selecionar missa
+									</button>
+								</div>
+							)}
+
 							{/* Sincronização e Status dos Catequistas */}
-							<div className="bg-slate-50 rounded-xl p-4 border border-slate-100 flex items-center justify-between gap-4 flex-wrap">
+							{mode === 'home' && <div className="bg-slate-50 rounded-xl p-4 border border-slate-100 flex items-center justify-between gap-4 flex-wrap">
 								<div className="flex items-center gap-2.5">
 									<div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
 									<p className="text-sm sm:text-base font-bold text-slate-700">
@@ -278,10 +292,10 @@ function EventDetails({ events, loading }: EventDetailsProps) {
 									</p>
 								</div>
 								<span className="text-xs font-extrabold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md uppercase border border-emerald-100">Ativo</span>
-							</div>
+							</div>}
 
 							{/* Ações Estruturadas (Desktop Horizontal, Mobile Empilhado) */}
-							<div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
+							{mode === 'home' && <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
 
 								{/* 1. Registrar Presença */}
 								<button
@@ -303,7 +317,7 @@ function EventDetails({ events, loading }: EventDetailsProps) {
 										<ChevronRight className="w-4.5 h-12" />
 									</button>
 								)}
-							</div>
+							</div>}
 						</article>
 						:
 						<NoMassesEmptyState message={event.title} />

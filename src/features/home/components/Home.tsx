@@ -10,10 +10,14 @@ import useLoadEvent from '../hooks/useLoadEvent';
 import useWeekCalendary from '../hooks/useWeekCalendary';
 import WeekOfCalendar from './WeekOfCalendar';
 
+import usePendingPresences from '../../offline/hooks/usePendingPresences';
 import useHome, { type Indicators } from '../hooks/useHome';
 import '../styles/home.css';
 import CalendaryModal from './CalendaryModal';
 import EventDetails from './EventDetails';
+import ErrorMessage from '../../../components/feedback/ErrorMessage';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import HomeSkeleton from './HomeSkeleton';
 
 type BannerWelcomeProps = {
   name: string | undefined,
@@ -182,8 +186,9 @@ function Home() {
   const { daysOfWeek } = useWeekCalendary({ massesDates: massesDates });
   const { events, loadEvent, loading } = useLoadEvent({ masses: masses });
   const { isOpen, setIsOpen }	= useCalendaryModal();
-
+  const { loading: loadingByPendingPresences, error, contains } = usePendingPresences();
   const { fullName } = useAuthContext();
+  const navigate = useNavigate();
 
   function handleSelectDate(date: string) {
 		setSelectedDate(date);
@@ -211,9 +216,20 @@ function Home() {
 		);
 	});
 
+  if (contains && !error && !loadingByPendingPresences) {
+    navigate('/presencas/confirmar?pendente=true');
+  }
+
+  if (loading || loadingByPendingPresences) {
+    return <HomeSkeleton />;
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 font-sans antialiased pb-16">
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">        
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {error && (
+          <ErrorMessage title='Erro ao sincronizar presenças pendentes' message={error} />
+        )}     
         <BannerWelcome
           name={name}
           communityOrParish={communityOrParish}

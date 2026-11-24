@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { CalendarDays, Church } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import InfoDialog from '../../../components/feedback/InfoDialog';
 import { useStatusBannerContext } from '../../../context/StatusBannerContext';
@@ -8,10 +9,19 @@ import { DefineNameCatechists } from '../../../utils/DefineNameCatechists';
 import useConfirmPresense from '../hooks/useConfirmPresence';
 
 import { useAuthContext } from '../../../context/AuthContext';
+import CalendaryModal from '../../home/components/CalendaryModal';
+import EventDetails, { NoMassesEmptyState } from '../../home/components/EventDetails';
+import useConfirmPresenceMasses from '../hooks/useConfirmPresenceMasses';
+import '../../home/styles/home.css';
 import '../styles/confirmPresence.css';
+import ErrorMessage from '../../../components/feedback/ErrorMessage';
+import { useState } from 'react';
 
 function ConfirmPresence() {
+	const [searchParams] = useSearchParams();
+	const [error, setError] = useState<string | null>(null);
 	const {
+		pendingPresences,
 		catechumensConfirm,
 		confirmPresenceMutation,
 		massId,
@@ -20,14 +30,25 @@ function ConfirmPresence() {
 		openInfoDialog,
 		closeInfoDialog
 	} = useConfirmPresense();
-
 	const { showStatusBanner } = useStatusBannerContext();
-
 	const { username } = useAuthContext();
+
+	const pending = searchParams.get('pendente') === 'true';
+	const {
+		setSelectedDate,
+		isCalendarOpen,
+		setIsCalendarOpen,
+		massesDates,
+		events,
+		emptyMessage,
+		isLoading,
+		isError
+	} = useConfirmPresenceMasses(pending);
 
 	async function handleConfirm() {
 		if (!massId || catechumensConfirm?.length === 0 || catechumensConfirm === null) {
-			toast.error('Dados inválidos para confirmar presença');
+			// toast.error('Dados inválidos para confirmar presença');
+			setError('Dados inválidos para confirmar presença');
 			return;
 		}
 
@@ -87,43 +108,110 @@ function ConfirmPresence() {
 	return (
 		<main className="confirm-presence-container">
 			<section className="page-intro">
-				<h2>Confirmar Presenças Registradas</h2>
-				<p>Verifique a lista de catequizandos presentes antes de finalizar o registro.</p>
+				{pendingPresences && pending ? (
+					<div>
+						<h2>Confirmar Presenças Pendentes Off-line</h2>
+						<p>Selecione a missa correspondente às presenças pendentes e confira os catequizandos antes de confirmar.</p>
+					</div>
+				) : (
+					<div>
+						<h2>Confirmar Presenças Registradas</h2>
+						<p>Verifique a lista de catequizandos presentes antes de finalizar o registro.</p>
+					</div>
+				)}
 			</section>
 
-			<section className="review-section">
-				<div className="review-list" id="reviewList">
-					{catechumensConfirm?.map(catechumen => (
-						<div key={catechumen.id} className="review-card">
-							<div className="review-info">
-								<h4 className='font-semibold'>{catechumen.firstName} {catechumen.lastName}</h4>
-								<p>
-									{DefineNameCatechists.define(catechumen.step)}
-								</p>
-							</div>
-							<div className="review-badge">Presente</div>
+			{pending && (
+				<section className="mb-10" aria-labelledby="confirm-masses-title">
+					<div className="flex items-start gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:p-6 mb-6 text-left">
+						<div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-amber-700 border border-amber-200" aria-hidden="true">
+							<Church className="w-6 h-6" />
 						</div>
-					))}
-				</div>
+						<div>
+							<h3 id="confirm-masses-title" className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Selecione a missa</h3>
+							<p className="mt-1 text-sm sm:text-base text-slate-700 leading-relaxed">Confira a data, o horário e o local para identificar a celebração das presenças pendentes.</p>
+						</div>
+					</div>
+					<div className="flex justify-center mb-8">
+						<button
+							type="button"
+							className="btn-primary"
+							style={{ width: 'auto', padding: '.8rem 2rem', background: 'var(--primary-dark)' }}
+							onClick={() => setIsCalendarOpen(true)}
+						>
+							<CalendarDays className="inline-block w-5 h-5 mr-2" aria-hidden="true" />
+							Abrir calendário completo
+						</button>
+					</div>
+					{isLoading ? (
+						<p role="status">Carregando missas...</p>
+					) : isError ? (
+						<ErrorMessage title='Erro ao carregar' message='Não foi possível carregar as missas. Tente novamente mais tarde.' />
+					) : events.length === 0 ? (
+						<NoMassesEmptyState message={emptyMessage} description="Abra o calendário para consultar missas em outra data." />
+					) : (
+						<EventDetails events={events} loading={false} mode="listing" />
+					)}
+					{isCalendarOpen && (
+						<CalendaryModal
+							onClose={() => setIsCalendarOpen(false)}
+							massesDates={massesDates}
+							onSelectDate={setSelectedDate}
+						/>
+					)}
+				</section>
+			)}
 
-				<div
-					className="empty-state"
-					id="emptyState"
-					style={{
-						display: `${catechumensConfirm?.length === 0 ? 'initial' : 'none'}`
-					}}
-				>
-					<p>Nenhum catequizando marcado como presente.</p>
-				</div>
-			</section>
+			{pendingPresences && pending ? (
+				<section className="review-section">
+					<div className="review-list" id="reviewList">
+						{pendingPresences?.map(catechumen => (
+							<div key={catechumen.id} className="review-card">
+								<div className="review-info">
+									<h4 className='font-semibold'>{catechumen.firstName} {catechumen.lastName}</h4>
+									<p>
+										{DefineNameCatechists.define(catechumen.step)}
+									</p>
+								</div>
+								<div className="review-badge">Presente</div>
+							</div>
+						))}
+					</div>
+				</section>
+			) : (
+				<section className="review-section">
+					<div className="review-list" id="reviewList">
+						{catechumensConfirm?.map(catechumen => (
+							<div key={catechumen.id} className="review-card">
+								<div className="review-info">
+									<h4 className='font-semibold'>{catechumen.firstName} {catechumen.lastName}</h4>
+									<p>
+										{DefineNameCatechists.define(catechumen.step)}
+									</p>
+								</div>
+								<div className="review-badge">Presente</div>
+							</div>
+						))}
+					</div>
+				</section>
+			)}
+
+			{error && (
+				<ErrorMessage title='Erro ao salvar' message={error} />
+			)}
 
 			<section className="review-actions">
-				<button className="btn-back">
-					<Link to={`/presencas/registrar/${massId}`} style={{ color: '#000' }}>
-						<i data-lucide="arrow-left"></i> Voltar e Alterar
-					</Link>
-				</button>
+				{massId && (
+					<button
+						disabled={!massId}
+						className="btn-back"
+					>
+						<p>Voltar e registrar</p>
+					</button>
+				)}
+
 				<button
+					// disabled={!massId}
 					className="btn-confirm-submit"
 					id="btnSubmit"
 					onClick={handleConfirm}

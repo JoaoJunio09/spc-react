@@ -23,7 +23,7 @@ function useConfirmPresense() {
 
 	const presenceService = usePresenceService();
 
-	const { clearPresenceFlow } = usePresenceContext();
+	const { clearPresenceFlow, pendingPresences } = usePresenceContext();
 	const { massId } = useParams();
 	const queryClient = useQueryClient();
 
@@ -71,6 +71,7 @@ function useConfirmPresense() {
 	}
 
 	return {
+		pendingPresences,
 		catechumensConfirm,
 		confirmPresenceMutation,
 		massId,

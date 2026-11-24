@@ -244,7 +244,6 @@ export async function getOrCreateVault(
 	});
 }
 
-
 export async function getOfflineVaultId(): Promise<string | null> {
   const db = await openDb();
 
