@@ -185,8 +185,11 @@ function Home() {
     loading: loadingByPendingPresences,
     error,
     contains,
+    unlock,
+    unlocked,
     otherVaultsWithPending
   } = usePendingPresences();
+  const [pendingPin, setPendingPin] = useState('');
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const { daysOfWeek } = useWeekCalendary({ massesDates: massesDates });
   const { events, loadEvent, loading } = useLoadEvent({ masses: masses });
@@ -226,9 +229,11 @@ function Home() {
 		);
 	});
 
-  if (contains && otherVaultsWithPending.length === 0 && !loadingByPendingPresences) {
-    navigate('/presencas/confirmar?pendente=true');
-  }
+  useEffect(() => {
+    if (unlocked && otherVaultsWithPending.length === 0 && !loadingByPendingPresences) {
+      navigate('/presencas/confirmar?pendente=true');
+    }
+  }, [unlocked, otherVaultsWithPending.length, loadingByPendingPresences, navigate]);
 
   if (loading || loadingByPendingPresences) {
     return <HomeSkeleton />;
@@ -237,9 +242,24 @@ function Home() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 font-sans antialiased pb-16">
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {error && (
-          <ErrorMessage title='Erro ao sincronizar presenças pendentes' message={error} />
-        )}     
+        {contains && !unlocked && (
+          <section className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-5">
+            <h2 className="text-lg font-bold text-amber-950">Presenças offline pendentes</h2>
+            <p className="mt-1 text-amber-900">Digite o PIN usado no registro para escolher a missa e sincronizar.</p>
+            <form className="mt-4 flex flex-wrap gap-3" onSubmit={async event => {
+              event.preventDefault();
+              if (await unlock(pendingPin)) {
+                setPendingPin('');
+                navigate('/presencas/confirmar?pendente=true');
+              }
+            }}>
+              <label htmlFor="pending-pin" className="sr-only">PIN de 6 dígitos</label>
+              <input id="pending-pin" type="password" inputMode="numeric" autoComplete="off" maxLength={6} pattern="[0-9]{6}" required value={pendingPin} onChange={event => setPendingPin(event.target.value.replace(/\D/g, '').slice(0, 6))} className="min-h-12 rounded-lg border border-amber-400 bg-white px-3" placeholder="PIN de 6 dígitos" />
+              <button type="submit" className="min-h-12 rounded-lg bg-amber-800 px-5 font-bold text-white">Desbloquear presenças</button>
+            </form>
+          </section>
+        )}
+
         {otherVaultsWithPending.length > 0 && (
           <WarningMessage
             title="Presenças pendentes de outro catequista"
@@ -253,12 +273,16 @@ function Home() {
               );
             })}
           >
-            {contains && (
+            {unlocked && (
               <button type="button" onClick={() => navigate('/presencas/confirmar?pendente=true')} className="rounded-lg bg-amber-800 px-4 py-2 font-bold text-white">
                 Continuar minhas presenças pendentes
               </button>
             )}
           </WarningMessage>
+        )}
+
+        {error && (
+          <ErrorMessage title='Erro ao sincronizar presenças pendentes' message={error} />
         )}
 
         <StatusBanner

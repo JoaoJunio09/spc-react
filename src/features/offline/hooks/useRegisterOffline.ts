@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { CatechumenResponse } from "../../../data/catechumen/CatechumenResponse";
-import { findAllCatechumens, findAllPendingAttendances, findAllVaults, savePendingAttendance, type VaultLocal } from "../../../services/IndexedDb";
+import { findAllCatechumens, findAllPendingAttendances, findAllVaults, hasPendingAttendances, savePendingAttendances, type VaultLocal } from "../../../services/IndexedDb";
 
 export default function useRegisterOffline() {
 	const [loading, setLoading] = useState(false);
@@ -12,6 +12,7 @@ export default function useRegisterOffline() {
 	const [vaults, setVaults] = useState<VaultLocal[]>([]);
 	const [selectedVaultId, setSelectedVaultId] = useState<string | null>(null);
 	const [existingCatechumensPresent, setExistingCatechumensPresent] = useState(false);
+	const [unlocked, setUnlocked] = useState(false);
 
 	const hasFilter = search.trim().length > 0;
 
@@ -34,17 +35,14 @@ export default function useRegisterOffline() {
 				return;
 			}
 			setSelectedVaultId(vaultId);
-			const [catechumens, pending] = await Promise.all([
+			
+			const [catechumens, hasPending] = await Promise.all([
 				findAllCatechumens(vaultId),
-				findAllPendingAttendances(vaultId)
+				hasPendingAttendances(vaultId)
 			]);
 
 			setCatechumensStored(catechumens);
-			setCatechumensPresent(pending);
-
-			if (pending.length > 0) {
-				setExistingCatechumensPresent(true);
-			}
+			setExistingCatechumensPresent(hasPending);
 		}
 		catch (err: unknown) {
 			const message =
@@ -63,7 +61,31 @@ export default function useRegisterOffline() {
 	function selectVault(vaultId: string) {
 		setSelectedVaultId(vaultId);
 		setCatechumensPresent([]);
+		setExistingCatechumensPresent(false);
+		setUnlocked(false);
 		setSearch('');
+	}
+
+	async function unlock(pin: string): Promise<boolean> {
+		if (!selectedVaultId || !/^\d{6}$/.test(pin)) {
+			setError('Digite um PIN de 6 dígitos.');
+			return false;
+		}
+		setLoading(true);
+		setError(null);
+		try {
+			const pending = await findAllPendingAttendances(selectedVaultId, pin);
+			setCatechumensPresent(pending);
+			setUnlocked(true);
+			return true;
+		}
+		catch (err) {
+			setError(err instanceof Error ? err.message : 'Não foi possível desbloquear as presenças.');
+			return false;
+		}
+		finally {
+			setLoading(false);
+		}
 	}
 
 	function markPresence(catechumen: CatechumenResponse): void {
@@ -95,19 +117,22 @@ export default function useRegisterOffline() {
 		return catechumensPresent.some(catechumenPresent => catechumenPresent.id === catechumen.id);
 	}
 
-	async function confirm(): Promise<void> {
+	async function confirm(pin: string): Promise<void> {
 		if (!selectedVaultId) {
 			setError('Selecione o catequista antes de salvar as presenças.');
+			return;
+		}
+		if (!/^\d{6}$/.test(pin)) {
+			setError('Digite um PIN de 6 dígitos.');
 			return;
 		}
 		setLoading(true);
 		setError(null);
 		try {
-			await Promise.all(
-				catechumensPresent.map((catechumen) =>
-					savePendingAttendance(selectedVaultId, catechumen)
-				)
-			);
+			if (existingCatechumensPresent) {
+				await findAllPendingAttendances(selectedVaultId, pin);
+			}
+			await savePendingAttendances(selectedVaultId, catechumensPresent, pin);
 
 			setConfirmed(true);
 		}
@@ -144,6 +169,8 @@ export default function useRegisterOffline() {
 		countSelected,
 		reload: loadOfflineCatechumens,
 		confirm,
+		unlock,
+		unlocked,
 		confirmed,
 		vaults,
 		selectedVaultId,

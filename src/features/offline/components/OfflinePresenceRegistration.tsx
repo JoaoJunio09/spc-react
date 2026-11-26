@@ -1,14 +1,13 @@
 import { ArrowLeft, CheckCircle2, CloudOff, Database, LogIn, Search, ShieldCheck, WifiOff } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import ConfirmDialog from '../../../components/feedback/ConfirmDialog/ConfirmDialog';
 import CatechumenCard from '../../registerPresence/components/CatechumenCard';
 import '../../registerPresence/styles/registerPresence.css';
 import useRegisterOffline from '../hooks/useRegisterOffline';
 import ErrorMessage from '../../../components/feedback/ErrorMessage';
 
 function OfflinePresenceRegistration() {
-	const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+	const [pin, setPin] = useState('');
 	const {
 		error,
 		search,
@@ -20,6 +19,9 @@ function OfflinePresenceRegistration() {
 		isPresent,
 		countSelected,
 		confirm,
+		unlock,
+		unlocked,
+		loading,
 		confirmed,
 		vaults,
 		selectedVaultId,
@@ -57,11 +59,11 @@ function OfflinePresenceRegistration() {
 						</span>
 
 						<h1 className="mt-4 text-3xl font-black leading-tight text-slate-900 sm:text-4xl">
-							Presenças salvas com sucesso!
+							{countSelected === 0 ? 'Pendências removidas com sucesso!' : 'Presenças salvas com sucesso!'}
 						</h1>
 
 						<p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-							{countSelected} {countSelected === 1 ? 'presença foi salva' : 'presenças foram salvas'} neste dispositivo e aguardam sincronização.
+							{countSelected === 0 ? 'Não há mais presenças pendentes neste perfil.' : `${countSelected} ${countSelected === 1 ? 'presença foi salva' : 'presenças foram salvas'} neste dispositivo e aguardam sincronização.`}
 						</p>
 
 						<div className="mt-8 grid gap-3 text-left sm:grid-cols-2">
@@ -107,11 +109,26 @@ function OfflinePresenceRegistration() {
 				Voltar ao modo offline
 			</Link>
 
-			{existingCatechumensPresent ? (
-				<section>
-					<h1>Já existem presenças pendentes neste dispositivo, digite o PIN para visualizar ou alterar</h1>
-					<p>PIN:</p>
-					<input type="text" className='' />
+			{vaults.length > 1 && (
+				<div className="my-5 rounded-2xl border border-amber-200 bg-white p-5">
+					<label htmlFor="offline-profile" className="mb-2 block font-bold text-slate-900">Catequista deste registro</label>
+					<select id="offline-profile" value={selectedVaultId ?? ''} onChange={event => { selectVault(event.target.value); setPin(''); }} className="min-h-12 w-full rounded-lg border border-slate-300 px-3">
+						<option value="" disabled>Selecione seu nome</option>
+						{vaults.map(vault => <option key={vault.vaultId} value={vault.vaultId}>{vault.ownerName ?? `Catequista ${vault.ownerUserId}`}</option>)}
+					</select>
+				</div>
+			)}
+
+			{existingCatechumensPresent && !unlocked ? (
+				<section className="my-6 rounded-2xl border border-amber-200 bg-white p-6 shadow-sm">
+					<h1 className="text-xl font-bold">Presenças pendentes neste perfil</h1>
+					<p className="mt-2 text-slate-600">Digite o PIN usado no registro para visualizar ou adicionar presenças.</p>
+					{error && <ErrorMessage title="Não foi possível desbloquear" message={error} />}
+					<form className="mt-4 flex flex-wrap gap-3" onSubmit={async event => { event.preventDefault(); if (await unlock(pin)) setPin(''); }}>
+						<label htmlFor="unlock-pin" className="sr-only">PIN de 6 dígitos</label>
+						<input id="unlock-pin" type="password" inputMode="numeric" autoComplete="off" maxLength={6} pattern="[0-9]{6}" required value={pin} onChange={event => setPin(event.target.value.replace(/\D/g, '').slice(0, 6))} className="min-h-12 rounded-lg border border-slate-300 px-3" placeholder="PIN de 6 dígitos" />
+						<button type="submit" disabled={loading} className="min-h-12 rounded-lg bg-amber-800 px-5 font-bold text-white disabled:opacity-50">Desbloquear</button>
+					</form>
 				</section>
 			) : (
 				<section>
@@ -144,15 +161,6 @@ function OfflinePresenceRegistration() {
 
 					{error && <ErrorMessage title='Erro ao carregar' message={error} />}
 
-					{vaults.length > 1 && (
-						<div className="my-5 rounded-2xl border border-amber-200 bg-white p-5">
-							<label htmlFor="offline-profile" className="mb-2 block font-bold text-slate-900">Catequista deste registro</label>
-							<select id="offline-profile" value={selectedVaultId ?? ''} onChange={event => selectVault(event.target.value)} className="min-h-12 w-full rounded-lg border border-slate-300 px-3">
-								<option value="" disabled>Selecione seu nome</option>
-								{vaults.map(vault => <option key={vault.vaultId} value={vault.vaultId}>{vault.ownerName ?? `Catequista ${vault.ownerUserId}`}</option>)}
-							</select>
-						</div>
-					)}
 
 					<section
 						className="my-5 flex items-start gap-3 border-l-4 border-amber-400 bg-amber-50 px-4 py-4 text-amber-950"
@@ -214,24 +222,16 @@ function OfflinePresenceRegistration() {
 
 					{countSelected && countSelected > 0 ? (
 						<div className="actions-footer" id="actions-footer">
-							<button type="button" className="btn-confirm-final" onClick={() => setIsConfirmOpen(true)}>
-								<i data-lucide="eye"></i>
-								<span id="countSelected">Salvar {countSelected} {countSelected === 1 ? 'registro' : 'registros'} off-line</span>
-							</button>
+							<form className="flex flex-wrap items-center gap-3" onSubmit={async event => { event.preventDefault(); await confirm(pin); setPin(''); }}>
+								<label htmlFor="save-pin" className="font-semibold">{existingCatechumensPresent ? 'Confirme seu PIN' : 'Crie um PIN de 6 dígitos'}</label>
+								<input id="save-pin" type="password" inputMode="numeric" autoComplete="off" maxLength={6} pattern="[0-9]{6}" required value={pin} onChange={event => setPin(event.target.value.replace(/\D/g, '').slice(0, 6))} className="min-h-12 rounded-lg border border-slate-300 px-3" placeholder="PIN de 6 dígitos" />
+								<button type="submit" disabled={loading} className="btn-confirm-final"><span id="countSelected">Salvar {countSelected} {countSelected === 1 ? 'registro' : 'registros'} off-line</span></button>
+							</form>
 						</div>
 					) : null}
 				</section>
 			)}
 
-			<ConfirmDialog
-				open={isConfirmOpen}
-				onOpenChange={setIsConfirmOpen}
-				title="Confirmar registros offline?"
-				description={`Você selecionou ${countSelected} ${countSelected === 1 ? 'presença' : 'presenças'}. Deseja confirmar o salvamento offline? A missa será selecionada posteriormente, durante a sincronização.`}
-				confirmText="Salvar registros"
-				cancelText="Cancelar"
-				onConfirm={async () => confirm()}
-			/>
 		</main>
 	);
 }

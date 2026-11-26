@@ -1,4 +1,5 @@
 import type { CatechumenResponse } from "../data/catechumen/CatechumenResponse";
+import { decryptJson, encryptJson } from "./OfflineCrypto";
 
 const DB_NAME = 'spc-offline';
 const DB_VERSION = 8;
@@ -13,6 +14,15 @@ export interface VaultLocal {
 	vaultId: string;
 	createAt: string;
 	ownerName?: string;
+}
+
+export interface EncryptedPendingAttendance {
+  vaultId: string;
+  id: number;
+  salt: string;
+  iv: string;
+  cipherText: string;
+  createdAt: string
 }
 
 function openDb(): Promise<IDBDatabase> {
@@ -84,15 +94,29 @@ export async function saveCatechumens(
 	});
 }
 
-export async function savePendingAttendance(vaultId: string, catechumen: CatechumenResponse): Promise<void> {
+export async function savePendingAttendances(
+  vaultId: string,
+  catechumens: CatechumenResponse[],
+  pin: string
+): Promise<void> {
+	const records: EncryptedPendingAttendance[] = await Promise.all(
+		catechumens.map(async catechumen => ({
+			vaultId,
+			id: catechumen.id,
+			...await encryptJson(catechumen, pin),
+			createdAt: new Date().toISOString()
+		}))
+	);
 	const db = await openDb();
-	
+
 	return new Promise((resolve, reject) => {
 		const transaction = db.transaction(STORE_PENDING_ATTENDANCES_BY_VAULT, 'readwrite');
-
 		const store = transaction.objectStore(STORE_PENDING_ATTENDANCES_BY_VAULT);
-
-		store.put({ ...catechumen, vaultId });
+		const keys = store.index('byVault').getAllKeys(vaultId);
+		keys.onsuccess = () => {
+			for (const key of keys.result) store.delete(key);
+			for (const record of records) store.put(record);
+		};
 
 		transaction.oncomplete = () => {
 			db.close();
@@ -114,6 +138,51 @@ export async function savePendingAttendance(vaultId: string, catechumen: Catechu
       );
     };
 	});
+}
+
+export async function hasPendingAttendances(
+  vaultId: string
+): Promise<boolean> {
+  const db = await openDb();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(
+      STORE_PENDING_ATTENDANCES_BY_VAULT,
+      'readonly'
+    );
+
+    const request = transaction
+      .objectStore(STORE_PENDING_ATTENDANCES_BY_VAULT)
+      .index('byVault')
+      .count(vaultId);
+
+    let count = 0;
+
+    request.onsuccess = () => {
+      count = request.result;
+    };
+
+    transaction.oncomplete = () => {
+      db.close();
+      resolve(count > 0);
+    };
+
+    transaction.onerror = () => {
+      db.close();
+      reject(
+        transaction.error ??
+          new Error('Erro ao verificar presenças pendentes.')
+      );
+    };
+
+    transaction.onabort = () => {
+      db.close();
+      reject(
+        transaction.error ??
+          new Error('Consulta de presenças pendentes cancelada.')
+      );
+    };
+  });
 }
 
 export async function findAllCatechumens(vaultId: string): Promise<CatechumenResponse[]> {
@@ -156,37 +225,65 @@ export async function findAllCatechumens(vaultId: string): Promise<CatechumenRes
   });
 }
 
-export async function findAllPendingAttendances(vaultId: string): Promise<CatechumenResponse[]> {
+export async function findAllPendingAttendances(
+  vaultId: string,
+  pin: string
+): Promise<CatechumenResponse[]> {
   const db = await openDb();
 
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(
-      STORE_PENDING_ATTENDANCES_BY_VAULT,
-      "readonly"
-    );
-
-    const request = transaction
-      .objectStore(STORE_PENDING_ATTENDANCES_BY_VAULT)
-      .index('byVault').getAll(vaultId);
-
-    let catechumens: CatechumenResponse[] = [];
-
-    request.onsuccess = () => {
-      catechumens = request.result as CatechumenResponse[];
-    };
-
-    request.onerror = () => {
-      reject(
-        request.error ??
-          new Error("Erro ao buscar presenças locais.")
+  const records = await new Promise<EncryptedPendingAttendance[]>(
+    (resolve, reject) => {
+      const transaction = db.transaction(
+        STORE_PENDING_ATTENDANCES_BY_VAULT,
+        'readonly'
       );
-    };
 
-    transaction.oncomplete = () => {
-      db.close();
-      resolve(catechumens);
-    };
-  });
+      const request = transaction
+        .objectStore(STORE_PENDING_ATTENDANCES_BY_VAULT)
+        .index('byVault')
+        .getAll(vaultId);
+
+      let result: EncryptedPendingAttendance[] = [];
+
+      request.onsuccess = () => {
+        result = request.result as EncryptedPendingAttendance[];
+      };
+
+      transaction.oncomplete = () => {
+        db.close();
+        resolve(result);
+      };
+
+      transaction.onerror = () => {
+        db.close();
+        reject(
+          transaction.error ??
+            new Error('Erro ao buscar presenças locais.')
+        );
+      };
+
+      transaction.onabort = () => {
+        db.close();
+        reject(
+          transaction.error ??
+            new Error('Consulta de presenças cancelada.')
+        );
+      };
+    }
+  );
+
+  return Promise.all(
+    records.map((record) =>
+      decryptJson<CatechumenResponse>(
+        {
+          salt: record.salt,
+          iv: record.iv,
+          cipherText: record.cipherText
+        },
+        pin
+      )
+    )
+  );
 }
 
 export async function removePendingAttendances(vaultId: string, ids: number[]): Promise<void> {

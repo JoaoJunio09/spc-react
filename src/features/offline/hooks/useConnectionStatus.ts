@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 export default function useConnectionStatus() {
 
-	const URL = 'http://localhost:8080/api/health';
+	const URL = `${import.meta.env.VITE_API_URL_PROD}/api/health`;
 
 	const [status, setStatus] = useState<'online' | 'unstable' | 'offline'>('online');
 

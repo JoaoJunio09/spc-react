@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import { usePresenceContext } from "../../../context/PresenceContext";
 import type { CatechistResponse } from "../../../data/catechist/CatechistResponse";
 import CatechistService from "../../../services/CatechistService";
-import { findAllPendingAttendances, findVaultByCatechistId, removeOtherVaultsWithoutPendingAttendances, type VaultLocal } from "../../../services/IndexedDb";
+import { findAllPendingAttendances, findVaultByCatechistId, hasPendingAttendances, removeOtherVaultsWithoutPendingAttendances, type VaultLocal } from "../../../services/IndexedDb";
 
 export default function usePendingPresences() {
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 	const [otherVaultsWithPending, setOtherVaultsWithPending] = useState<VaultLocal[]>([]);
+	const [hasOwnPending, setHasOwnPending] = useState(false);
 
 	const { pendingPresences, setPendingPresences } = usePresenceContext();
 
@@ -34,8 +35,8 @@ export default function usePendingPresences() {
 			}
 			setOtherVaultsWithPending(otherVaults);
 			const vault = await findVaultByCatechistId(catechist.id);
-			const pending = vault ? await findAllPendingAttendances(vault.vaultId) : [];
-			setPendingPresences(pending);
+			setHasOwnPending(vault ? await hasPendingAttendances(vault.vaultId) : false);
+			setPendingPresences([]);
 		}
 		catch (err) {
 			const message = err instanceof Error
@@ -48,16 +49,38 @@ export default function usePendingPresences() {
 		}
 	}
 
+	async function unlock(pin: string): Promise<boolean> {
+		setError(null);
+		if (!/^\d{6}$/.test(pin)) {
+			setError('Digite um PIN de 6 dígitos.');
+			return false;
+		}
+		try {
+			const stored = sessionStorage.getItem('catechist');
+			const catechist = stored ? JSON.parse(stored) as CatechistResponse : null;
+			const vault = catechist ? await findVaultByCatechistId(catechist.id) : null;
+			if (!vault) throw new Error('Perfil local não encontrado.');
+			const pending = await findAllPendingAttendances(vault.vaultId, pin);
+			setPendingPresences(pending);
+			return pending.length > 0;
+		} catch (err) {
+			setError(err instanceof Error ? err.message : 'Não foi possível desbloquear as presenças.');
+			return false;
+		}
+	}
+
 	useEffect(() => {
 		void loadPendingPresences();
 	}, []);
 
-	const contains = pendingPresences.length > 0;
+	const contains = hasOwnPending;
 
 	return {
 		loading,
 		error,
 		contains,
+		unlock,
+		unlocked: pendingPresences.length > 0,
 		otherVaultsWithPending
 	}
 }
