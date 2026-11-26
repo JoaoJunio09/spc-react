@@ -10,7 +10,7 @@ const accessTitles: Record<LoginProfile, string> = {
   Admin: 'Acesso do pároco',
 };
 
-function Login() {
+async function Login() {
   const [profile, setProfile] = useState<LoginProfile | null>(null);
   const accessHeadingRef = useRef<HTMLHeadingElement>(null);
   const focusOnChange = useRef(false);
