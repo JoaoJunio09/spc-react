@@ -9,7 +9,7 @@ import type { CommunityOrParish } from "../../../enums/CommunityOrParish";
 import AuthenticationError from "../../../exceptions/auth/AuthenticationError";
 import InternalServerError from "../../../exceptions/server/InternalServerError";
 import useCatechistService from "../../../hooks/useCatechistService";
-import useCatechumenService from "../../../hooks/useCatechumenService";
+import CatechumenService from "../../../services/CatechumenService";
 import { findAllCatechumens, getOrCreateVault, saveCatechumens } from "../../../services/IndexedDb";
 
 function assingsCommunityOrParish(selectedCode: string): CommunityOrParish | null {
@@ -42,7 +42,6 @@ function useAuth({ loadCatechistOptions = false } = {}) {
 	const [error, setError]	= useState<string | null>(null);
 
 	const catechistService = useCatechistService();
-	const catechumenService = useCatechumenService();
 
 	const { signIn: login, signInCatechist: loginCatechist } = useAuthContext();
 
@@ -116,10 +115,12 @@ function useAuth({ loadCatechistOptions = false } = {}) {
 		}
 
 		try {
-			await loginCatechist(credentials);
+			const session = await loginCatechist(credentials);
 
-			const offlineData = await prepareCatechumensOffline(
-				credentials.catechistId
+			await prepareCatechumensOffline(
+				credentials.catechistId,
+				catechists.find(catechist => catechist.id === credentials.catechistId),
+				session.accessToken
 			);
 
 			toast.dismiss();
@@ -154,23 +155,24 @@ function useAuth({ loadCatechistOptions = false } = {}) {
 	}, [catechistService, loadCatechistOptions]);
 
 	async function prepareCatechumensOffline(
-		catechistId: number
+		catechistId: number,
+		catechist: CatechistResponse | undefined,
+		accessToken: string
 	): Promise<{
 		vaultId: string;
 		catechumens: CatechumenResponse[];
 	}> {
-		const vault = await getOrCreateVault(catechistId);
+		const ownerName = catechist ? `${catechist.firstName} ${catechist.lastName}` : undefined;
+		const vault = await getOrCreateVault(catechistId, ownerName);
 
-		let catechumens = await findAllCatechumens();
+		let catechumens = await findAllCatechumens(vault.vaultId);
 
 		if (catechumens.length === 0) {
-			const remoteCatechumens = await catechumenService.getAll(undefined);
+			const remoteCatechumens = await new CatechumenService(accessToken).getAll(undefined);
 
-			console.log(remoteCatechumens)
+			await saveCatechumens(vault.vaultId, remoteCatechumens);
 
-			await saveCatechumens(remoteCatechumens);
-
-			catechumens = await findAllCatechumens();
+			catechumens = await findAllCatechumens(vault.vaultId);
 		}
 
 		return {

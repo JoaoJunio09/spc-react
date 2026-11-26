@@ -21,7 +21,7 @@ type AuthContextType = {
 
 	signInCatechist(
 		credentials: CatechistCredentials
-	): Promise<void>;
+	): Promise<Token>;
 
 	logout(): void;
 
@@ -56,6 +56,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 			JSON.stringify(auth)
 		)
 		setAuth(auth);
+		sessionStorage.removeItem('catechist');
 
 		auth.roles.forEach(role => {
 			if (role === 'ROLE_COORDINATOR' || role === 'ROLE_ADMIN') {
@@ -85,6 +86,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 		}
 		
 		navigate('/inicio');
+		return auth;
 	}
 	
 	function logout() {

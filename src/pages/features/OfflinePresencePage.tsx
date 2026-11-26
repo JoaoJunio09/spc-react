@@ -1,12 +1,15 @@
 import ErrorBoundary from '../../components/ErrorBoundary';
 import Footer from '../../components/layout/footer';
 import OfflinePresenceRegistration from '../../features/offline/components/OfflinePresenceRegistration';
+import OfflineLanding from '../../features/offline/components/OfflineLanding';
 
-function OfflinePresencePage() {
+type OfflinePresencePageProps = { registration?: boolean };
+
+function OfflinePresencePage({ registration = false }: OfflinePresencePageProps) {
 	return (
 		<>
 			<ErrorBoundary>
-				<OfflinePresenceRegistration />
+				{registration ? <OfflinePresenceRegistration /> : <OfflineLanding />}
 			</ErrorBoundary>
 			<Footer />
 		</>

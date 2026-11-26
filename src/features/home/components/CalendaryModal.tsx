@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import useCalendary from "../hooks/useCalendary";
 
 type CalendaryModalProps = {
@@ -34,7 +35,8 @@ function CalendaryModal({
     onClose();
   }
 
-  return (
+  return createPortal(
+    (
     <div className="home-modal-overlay" onClick={handleOverlayClick}>
       <div className="home-modal-content">
         <div className="home-modal-header">
@@ -87,6 +89,8 @@ function CalendaryModal({
         </div>
       </div>
     </div>
+    ),
+    document.body
   );
 }
 

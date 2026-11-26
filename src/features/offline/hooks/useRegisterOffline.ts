@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { CatechumenResponse } from "../../../data/catechumen/CatechumenResponse";
-import { findAllCatechumens, getOfflineVaultId, savePendingAttendance } from "../../../services/IndexedDb";
+import { findAllCatechumens, findAllPendingAttendances, findAllVaults, savePendingAttendance, type VaultLocal } from "../../../services/IndexedDb";
 
 export default function useRegisterOffline() {
 	const [loading, setLoading] = useState(false);
@@ -9,6 +9,9 @@ export default function useRegisterOffline() {
 	const [catechumensStored, setCatechumensStored] = useState<CatechumenResponse[]>([]);
 	const [catechumensPresent, setCatechumensPresent] = useState<CatechumenResponse[]>([]);
 	const [confirmed, setConfirmed] = useState(false);
+	const [vaults, setVaults] = useState<VaultLocal[]>([]);
+	const [selectedVaultId, setSelectedVaultId] = useState<string | null>(null);
+	const [existingCatechumensPresent, setExistingCatechumensPresent] = useState(false);
 
 	const hasFilter = search.trim().length > 0;
 
@@ -17,17 +20,31 @@ export default function useRegisterOffline() {
 		setError(null);
 
 		try {
-			const vaultId = await getOfflineVaultId();
-	
-			if (!vaultId) {
+			const profiles = await findAllVaults();
+			setVaults(profiles);
+			if (profiles.length === 0) {
 				throw new Error(
 					"O modo off-line ainda não foi configurado neste navegador."
 				);
 			}
-
-			const catechumens = await findAllCatechumens();
+			const vaultId = selectedVaultId && profiles.some(profile => profile.vaultId === selectedVaultId)
+				? selectedVaultId : profiles.length === 1 ? profiles[0].vaultId : null;
+			if (!vaultId) {
+				setCatechumensStored([]);
+				return;
+			}
+			setSelectedVaultId(vaultId);
+			const [catechumens, pending] = await Promise.all([
+				findAllCatechumens(vaultId),
+				findAllPendingAttendances(vaultId)
+			]);
 
 			setCatechumensStored(catechumens);
+			setCatechumensPresent(pending);
+
+			if (pending.length > 0) {
+				setExistingCatechumensPresent(true);
+			}
 		}
 		catch (err: unknown) {
 			const message =
@@ -41,7 +58,13 @@ export default function useRegisterOffline() {
 		finally {
 			setLoading(false);
 		}
-	}, []);
+	}, [selectedVaultId]);
+
+	function selectVault(vaultId: string) {
+		setSelectedVaultId(vaultId);
+		setCatechumensPresent([]);
+		setSearch('');
+	}
 
 	function markPresence(catechumen: CatechumenResponse): void {
 		setCatechumensPresent((previous) => {
@@ -73,12 +96,16 @@ export default function useRegisterOffline() {
 	}
 
 	async function confirm(): Promise<void> {
+		if (!selectedVaultId) {
+			setError('Selecione o catequista antes de salvar as presenças.');
+			return;
+		}
 		setLoading(true);
 		setError(null);
 		try {
 			await Promise.all(
 				catechumensPresent.map((catechumen) =>
-					savePendingAttendance(catechumen)
+					savePendingAttendance(selectedVaultId, catechumen)
 				)
 			);
 
@@ -117,6 +144,10 @@ export default function useRegisterOffline() {
 		countSelected,
 		reload: loadOfflineCatechumens,
 		confirm,
-		confirmed
+		confirmed,
+		vaults,
+		selectedVaultId,
+		selectVault,
+		existingCatechumensPresent
 	}
 }

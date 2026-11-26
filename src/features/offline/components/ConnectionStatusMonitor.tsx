@@ -14,7 +14,7 @@ function DismissibleConnectionStatusModal({ status }: { status: UnavailableConne
 			open={open}
 			status={status}
 			onOpenChange={setOpen}
-			onContinueOffline={() => navigate('/presencas/offline')}
+			onContinueOffline={() => navigate('/offline')}
 		/>
 	);
 }

@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays, ChevronRight, Church, ClipboardCheck, Clock3, Info, MapPin, X } from "lucide-react";
+import { ArrowRight, CalendarDays, CheckCircle2, ChevronRight, Church, ClipboardCheck, Clock3, Info, MapPin, X } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import TopProgressBar from "../../../components/feedback/TopProgressBar";
@@ -173,10 +173,18 @@ const PresenceSummaryModal = ({
 type EventDetailsProps = {
 	events: Event[] | [],
 	loading: boolean,
-	mode?: 'home' | 'listing'
+	mode?: 'home' | 'listing',
+	massId?: number | null,
+	selectMass?: React.Dispatch<React.SetStateAction<number | null>>
 }
 
-function EventDetails({ events, loading, mode = 'home' }: EventDetailsProps) {
+function EventDetails({
+	events,
+	loading,
+	mode = 'home',
+	massId,
+	selectMass
+}: EventDetailsProps) {
 	const [openSummaryModal, setOpenSummaryModal] = useState(false);
 	const [summary, setSummary] = useState<PresenceUserSummary[]>([]);
 	const [titleLiturgicalCalendar, setTitleLiturgicalCalendar] = useState<string | undefined>('');
@@ -213,7 +221,11 @@ function EventDetails({ events, loading, mode = 'home' }: EventDetailsProps) {
 					event.isEvent
 						? <article
 							key={event.massId}
-							className="bg-white rounded-2.5xl border border-slate-200/80 p-6 sm:p-8 shadow-sm hover:shadow-md hover:border-slate-300 transition-all flex flex-col gap-6 text-left"
+							className={`bg-white rounded-2.5xl border p-6 sm:p-8 shadow-sm transition-all flex flex-col gap-6 text-left ${
+								mode === 'listing' && massId != null && event.massId === massId
+									? 'border-amber-500 ring-4 ring-amber-100 shadow-amber-100/60'
+									: 'border-slate-200/80 hover:shadow-md hover:border-slate-300'
+							}`}
 						>
 							{/* Parte Superior: Tag e Nome da Celebração */}
 							<div>
@@ -223,6 +235,12 @@ function EventDetails({ events, loading, mode = 'home' }: EventDetailsProps) {
 										Missa
 									</span>
 								{mode === 'home' && <span className="text-xs font-bold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-md">Atividade Recente</span>}
+								{mode === 'listing' && massId != null && event.massId === massId && (
+									<span className="inline-flex items-center gap-1.5 rounded-lg bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">
+										<CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+										Selecionada
+									</span>
+								)}
 								</div>
 
 								<h4 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight">
@@ -268,14 +286,22 @@ function EventDetails({ events, loading, mode = 'home' }: EventDetailsProps) {
 
 							</div>
 
-							{mode === 'listing' && (
+							{mode === 'listing' && selectMass && (
 								<div className="pt-2">
 									<button
+										onClick={() => selectMass(event.massId ?? null)}
 										type="button"
-										className="cursor-pointer w-full h-13 bg-gradient-to-r from-amber-500 to-orange-600 text-white rounded-xl font-extrabold text-sm sm:text-base flex items-center justify-center gap-2.5 shadow-md shadow-orange-500/10"
+										aria-pressed={massId != null && event.massId === massId}
+										className={`cursor-pointer w-full h-13 text-white rounded-xl font-extrabold text-sm sm:text-base flex items-center justify-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 ${
+											massId != null && event.massId === massId
+												? 'bg-amber-700'
+												: 'bg-gradient-to-r from-amber-500 to-orange-600 shadow-md shadow-orange-500/10'
+										}`}
 									>
-										<ClipboardCheck className="w-5.5 h-5.5" />
-										Selecionar missa
+										{massId != null && event.massId === massId
+											? <CheckCircle2 className="w-5.5 h-5.5" aria-hidden="true" />
+											: <ClipboardCheck className="w-5.5 h-5.5" aria-hidden="true" />}
+										{massId != null && event.massId === massId ? 'Missa selecionada' : 'Selecionar missa'}
 									</button>
 								</div>
 							)}
@@ -335,8 +361,6 @@ function EventDetails({ events, loading, mode = 'home' }: EventDetailsProps) {
 					</p>
 				</div>
 			)}
-
-
 		</section>
 	)
 }

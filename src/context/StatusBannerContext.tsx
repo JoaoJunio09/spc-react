@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { type StatusBannerVariant } from "../components/feedback/StatusBanner";
 
 type StatusBannerContextType = {
@@ -19,17 +19,42 @@ export function StatusBannerProvider({ children }: StatusBannerProviderProps) {
 	const [openStatusBanner, setOpenStatusBanner] = useState(false);
 	const [variant, setVariant] = useState<StatusBannerVariant>('info');
 	const [message, setMessage] = useState('');
+	const statusBannerTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 	const showStatusBanner = useCallback((variant: StatusBannerVariant, message: string) => {
+		if (statusBannerTimeoutRef.current) {
+			clearTimeout(statusBannerTimeoutRef.current);
+		}
+
 		setOpenStatusBanner(true);
 		setVariant(variant);
 		setMessage(message);
+
+		statusBannerTimeoutRef.current = setTimeout(() => {
+			setOpenStatusBanner(false);
+			setVariant('info');
+			setMessage('');
+			statusBannerTimeoutRef.current = null;
+		}, 10000);
 	}, []);
 
 	const clearStatusFlow = useCallback(() => {
+		if (statusBannerTimeoutRef.current) {
+			clearTimeout(statusBannerTimeoutRef.current);
+			statusBannerTimeoutRef.current = null;
+		}
+
 		setOpenStatusBanner(false);
 		setVariant('info');
 		setMessage('');
+	}, []);
+
+	useEffect(() => {
+		return () => {
+			if (statusBannerTimeoutRef.current) {
+				clearTimeout(statusBannerTimeoutRef.current);
+			}
+		};
 	}, []);
 
 	return (

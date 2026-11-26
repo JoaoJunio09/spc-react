@@ -1,17 +1,18 @@
 import type { CatechumenResponse } from "../data/catechumen/CatechumenResponse";
 
 const DB_NAME = 'spc-offline';
-const DB_VERSION = 1;
+const DB_VERSION = 8;
 
 const STORE_VAULTS = 'vaults';
 
-const STORE_CATECHUMENS = 'catechumens';
-const STORE_PENDING_ATTENDANCES = "pendingAttendances";
+const STORE_CATECHUMENS_BY_VAULT = 'catechumensByVault';
+const STORE_PENDING_ATTENDANCES_BY_VAULT = 'pendingAttendancesByVault';
 
 export interface VaultLocal {
 	ownerUserId: number;
 	vaultId: string;
 	createAt: string;
+	ownerName?: string;
 }
 
 function openDb(): Promise<IDBDatabase> {
@@ -21,10 +22,15 @@ function openDb(): Promise<IDBDatabase> {
 		req.onupgradeneeded = () => {
 			const db: IDBDatabase = req.result;
 
-			if (!db.objectStoreNames.contains(STORE_CATECHUMENS)) {
-				db.createObjectStore(STORE_CATECHUMENS, {
-					keyPath: ['id']
-				});
+			for (const oldStore of ['catechumens', 'pendingAttendances']) {
+				if (db.objectStoreNames.contains(oldStore)) db.deleteObjectStore(oldStore);
+			}
+
+			for (const name of [STORE_CATECHUMENS_BY_VAULT, STORE_PENDING_ATTENDANCES_BY_VAULT]) {
+				if (!db.objectStoreNames.contains(name)) {
+					const store = db.createObjectStore(name, { keyPath: ['vaultId', 'id'] });
+					store.createIndex('byVault', 'vaultId');
+				}
 			}
 
 			if (!db.objectStoreNames.contains(STORE_VAULTS)) {
@@ -33,14 +39,10 @@ function openDb(): Promise<IDBDatabase> {
 				});
 			}
 
-			if (!db.objectStoreNames.contains(STORE_PENDING_ATTENDANCES)) {
-				db.createObjectStore(STORE_PENDING_ATTENDANCES, {
-					keyPath: "id",
-				});
-			}
 		};
 
 		req.onsuccess = () => resolve(req.result);
+
 		req.onerror = () => {
 			reject(req.error ?? new Error('Erro ao abrir IndexedDB.'));
 		};
@@ -48,20 +50,21 @@ function openDb(): Promise<IDBDatabase> {
 }
 
 export async function saveCatechumens(
+	vaultId: string,
 	catechumens: CatechumenResponse[]
 ): Promise<void> {
 	const db = await openDb();
 
 	return new Promise((resolve, reject) => {
 		const transaction = db.transaction(
-			STORE_CATECHUMENS,
+			STORE_CATECHUMENS_BY_VAULT,
 			'readwrite'
 		);
 
-		const store = transaction.objectStore(STORE_CATECHUMENS);
+		const store = transaction.objectStore(STORE_CATECHUMENS_BY_VAULT);
 
 		for (const catechumen of catechumens) {
-			store.put(catechumen);
+			store.put({ ...catechumen, vaultId });
 		}
 
 		transaction.oncomplete = () => {
@@ -81,15 +84,15 @@ export async function saveCatechumens(
 	});
 }
 
-export async function savePendingAttendance(catechumen: CatechumenResponse): Promise<void> {
+export async function savePendingAttendance(vaultId: string, catechumen: CatechumenResponse): Promise<void> {
 	const db = await openDb();
 	
 	return new Promise((resolve, reject) => {
-		const transaction = db.transaction(STORE_PENDING_ATTENDANCES, 'readwrite');
+		const transaction = db.transaction(STORE_PENDING_ATTENDANCES_BY_VAULT, 'readwrite');
 
-		const store = transaction.objectStore(STORE_PENDING_ATTENDANCES);
+		const store = transaction.objectStore(STORE_PENDING_ATTENDANCES_BY_VAULT);
 
-		store.put(catechumen);
+		store.put({ ...catechumen, vaultId });
 
 		transaction.oncomplete = () => {
 			db.close();
@@ -113,17 +116,17 @@ export async function savePendingAttendance(catechumen: CatechumenResponse): Pro
 	});
 }
 
-export async function findAllCatechumens(): Promise<CatechumenResponse[]> {
+export async function findAllCatechumens(vaultId: string): Promise<CatechumenResponse[]> {
   const db = await openDb();
 
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(
-      STORE_CATECHUMENS,
+      STORE_CATECHUMENS_BY_VAULT,
       "readonly"
     );
 
-    const store = transaction.objectStore(STORE_CATECHUMENS);
-    const request = store.getAll();
+    const store = transaction.objectStore(STORE_CATECHUMENS_BY_VAULT);
+    const request = store.index('byVault').getAll(vaultId);
 
     let catechumens: CatechumenResponse[] = [];
 
@@ -153,18 +156,18 @@ export async function findAllCatechumens(): Promise<CatechumenResponse[]> {
   });
 }
 
-export async function findAllPendingAttendances(): Promise<CatechumenResponse[]> {
+export async function findAllPendingAttendances(vaultId: string): Promise<CatechumenResponse[]> {
   const db = await openDb();
 
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(
-      STORE_PENDING_ATTENDANCES,
+      STORE_PENDING_ATTENDANCES_BY_VAULT,
       "readonly"
     );
 
     const request = transaction
-      .objectStore(STORE_PENDING_ATTENDANCES)
-      .getAll();
+      .objectStore(STORE_PENDING_ATTENDANCES_BY_VAULT)
+      .index('byVault').getAll(vaultId);
 
     let catechumens: CatechumenResponse[] = [];
 
@@ -186,8 +189,35 @@ export async function findAllPendingAttendances(): Promise<CatechumenResponse[]>
   });
 }
 
+export async function removePendingAttendances(vaultId: string, ids: number[]): Promise<void> {
+  const db = await openDb();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE_PENDING_ATTENDANCES_BY_VAULT, 'readwrite');
+    const store = transaction.objectStore(STORE_PENDING_ATTENDANCES_BY_VAULT);
+
+    ids.forEach(id => store.delete([vaultId, id]));
+
+    transaction.oncomplete = () => {
+      db.close();
+      resolve();
+    };
+
+    transaction.onerror = () => {
+      db.close();
+      reject(transaction.error ?? new Error('Erro ao remover presenças sincronizadas.'));
+    };
+
+    transaction.onabort = () => {
+      db.close();
+      reject(transaction.error ?? new Error('Remoção das presenças cancelada.'));
+    };
+  });
+}
+
 export async function getOrCreateVault(
-  catechistId: number
+  catechistId: number,
+  ownerName?: string
 ): Promise<VaultLocal> {
 	const db = await openDb();
 
@@ -203,14 +233,16 @@ export async function getOrCreateVault(
 			const vaultExists = req.result as VaultLocal | undefined;
 
 			if (vaultExists) {
-				vault = vaultExists;
+				vault = ownerName ? { ...vaultExists, ownerName } : vaultExists;
+				if (ownerName) store.put(vault);
 				return;
 			}
 
 			vault = {
 				ownerUserId: catechistId,
 				vaultId: crypto.randomUUID(),
-				createAt: new Date().toISOString()
+				createAt: new Date().toISOString(),
+				ownerName
 			};
 
 			store.put(vault);
@@ -244,13 +276,13 @@ export async function getOrCreateVault(
 	});
 }
 
-export async function getOfflineVaultId(): Promise<string | null> {
+export async function findAllVaults(): Promise<VaultLocal[]> {
   const db = await openDb();
 
   return new Promise((resolve, reject) => {
-    const transaction = db.transaction(STORE_VAULTS, "readonly");
-    const store = transaction.objectStore(STORE_VAULTS);
-    const request = store.getAll();
+    const transaction = db.transaction(STORE_VAULTS, 'readonly');
+
+    const request = transaction.objectStore(STORE_VAULTS).getAll();
 
     let vaults: VaultLocal[] = [];
 
@@ -258,44 +290,105 @@ export async function getOfflineVaultId(): Promise<string | null> {
       vaults = request.result as VaultLocal[];
     };
 
-    request.onerror = () => {
-      reject(
-        request.error ?? new Error("Erro ao localizar o cofre local.")
-      );
-    };
-
     transaction.oncomplete = () => {
-      db.close();
-
-      if (vaults.length === 0) {
-        resolve(null);
-        return;
-      }
-
-      if (vaults.length > 1) {
-        reject(
-          new Error("Foi encontrado mais de um cofre neste navegador.")
-        );
-        return;
-      }
-
-      resolve(vaults[0].vaultId);
+      db.close(); resolve(vaults);
     };
 
     transaction.onerror = () => {
       db.close();
-
-      reject(
-        transaction.error ?? new Error("Erro ao consultar o cofre local.")
-      );
+      reject(transaction.error ?? new Error('Erro ao buscar perfis locais.'));
     };
 
     transaction.onabort = () => {
       db.close();
+      reject(transaction.error ?? new Error('Consulta de perfis cancelada.'));
+    };
+  });
+}
 
-      reject(
-        transaction.error ?? new Error("Consulta ao cofre foi cancelada.")
-      );
+export async function findVaultByCatechistId(catechistId: number): Promise<VaultLocal | null> {
+  const db = await openDb();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE_VAULTS, 'readonly');
+
+    const request = transaction.objectStore(STORE_VAULTS).get(catechistId);
+
+    let vault: VaultLocal | null = null;
+
+    request.onsuccess = () => {
+      vault = (request.result as VaultLocal | undefined) ?? null;
+    };
+
+    transaction.oncomplete = () => {
+      db.close(); resolve(vault);
+    };
+
+    transaction.onerror = () => {
+      db.close();
+      reject(transaction.error ?? new Error('Erro ao buscar perfil local.'));
+    };
+
+    transaction.onabort = () => {
+      db.close();
+      reject(transaction.error ?? new Error('Consulta de perfil cancelada.'));
+    };
+  });
+}
+
+export async function removeOtherVaultsWithoutPendingAttendances(catechistId: number): Promise<VaultLocal[]> {
+  const db = await openDb();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(
+      [STORE_VAULTS, STORE_CATECHUMENS_BY_VAULT, STORE_PENDING_ATTENDANCES_BY_VAULT],
+      'readwrite'
+    );
+
+    const vaultStore = transaction.objectStore(STORE_VAULTS);
+    const catechumenIndex = transaction.objectStore(STORE_CATECHUMENS_BY_VAULT).index('byVault');
+    const attendanceIndex = transaction.objectStore(STORE_PENDING_ATTENDANCES_BY_VAULT).index('byVault');
+    const vaultsWithPending: VaultLocal[] = [];
+
+    vaultStore.getAll().onsuccess = event => {
+      const vaults = (event.target as IDBRequest<VaultLocal[]>).result;
+
+      for (const vault of vaults) {
+        if (vault.ownerUserId === catechistId) continue;
+
+        attendanceIndex.count(vault.vaultId).onsuccess = countEvent => {
+          const pendingCount = (countEvent.target as IDBRequest<number>).result;
+          if (pendingCount > 0) {
+            vaultsWithPending.push(vault);
+            return;
+          }
+
+          catechumenIndex.openKeyCursor(vault.vaultId).onsuccess = cursorEvent => {
+            const cursor = (cursorEvent.target as IDBRequest<IDBCursor | null>).result;
+            if (cursor) {
+              transaction.objectStore(STORE_CATECHUMENS_BY_VAULT).delete(cursor.primaryKey);
+              cursor.continue();
+            }
+          };
+          
+          vaultStore.delete(vault.ownerUserId);
+        };
+      }
+    };
+
+    transaction.oncomplete = () => { 
+      db.close();
+      resolve(vaultsWithPending);
+    };
+
+    transaction.onerror = () => {
+      db.close();
+      reject(transaction.error ?? new Error('Erro ao atualizar perfis locais.'));
+    };
+
+    transaction.onabort = () => {
+      db.close();
+      reject(transaction.error ?? new Error('Atualização dos perfis cancelada.'));
     };
   });
 }

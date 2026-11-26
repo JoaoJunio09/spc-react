@@ -1,25 +1,41 @@
 import { useEffect, useState } from "react";
 import { usePresenceContext } from "../../../context/PresenceContext";
-import { findAllPendingAttendances } from "../../../services/IndexedDb";
+import type { CatechistResponse } from "../../../data/catechist/CatechistResponse";
+import CatechistService from "../../../services/CatechistService";
+import { findAllPendingAttendances, findVaultByCatechistId, removeOtherVaultsWithoutPendingAttendances, type VaultLocal } from "../../../services/IndexedDb";
 
 export default function usePendingPresences() {
-	const [loading, setLoading] = useState(false);
+	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
+	const [otherVaultsWithPending, setOtherVaultsWithPending] = useState<VaultLocal[]>([]);
 
 	const { pendingPresences, setPendingPresences } = usePresenceContext();
 
 	async function loadPendingPresences(): Promise<void> {
-		setLoading(true);
-		setError(null);
 		try {
-			const pendingPresences = await findAllPendingAttendances();
-			if (pendingPresences.length < 1) {
-				setError('A lista de presenças pendentes está vazia.');
+			const stored = sessionStorage.getItem('catechist');
+			const catechist = stored ? JSON.parse(stored) as CatechistResponse : null;
+			if (!catechist) {
+				setPendingPresences([]);
+				setOtherVaultsWithPending([]);
 				return;
 			}
-
-			setPendingPresences(pendingPresences); 
-
+			const otherVaults = await removeOtherVaultsWithoutPendingAttendances(catechist.id);
+			if (otherVaults.some(vault => !vault.ownerName)) {
+				try {
+					const catechists = await new CatechistService().getAll({});
+					for (const vault of otherVaults) {
+						const owner = catechists.find(item => item.id === vault.ownerUserId);
+						if (owner) vault.ownerName = `${owner.firstName} ${owner.lastName}`;
+					}
+				} catch {
+					// O aviso continua disponível mesmo se a lista de nomes não carregar.
+				}
+			}
+			setOtherVaultsWithPending(otherVaults);
+			const vault = await findVaultByCatechistId(catechist.id);
+			const pending = vault ? await findAllPendingAttendances(vault.vaultId) : [];
+			setPendingPresences(pending);
 		}
 		catch (err) {
 			const message = err instanceof Error
@@ -41,6 +57,7 @@ export default function usePendingPresences() {
 	return {
 		loading,
 		error,
-		contains
+		contains,
+		otherVaultsWithPending
 	}
 }

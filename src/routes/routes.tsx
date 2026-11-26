@@ -48,7 +48,8 @@ function RoutesApp() {
 								<Route path="/missas" element={<MassesPage />} />
 							</Route>
 
-							<Route path="/presencas/offline" element={<OfflinePresencePage />} />
+							<Route path="/offline" element={<OfflinePresencePage />} />
+							<Route path="/offline/registrar-presencas" element={<OfflinePresencePage registration />} />
 
 							<Route element={<ProtectedRoute roles={['ROLE_CATECHIST', 'ROLE_COORDINATOR', 'ROLE_ADMIN', 'ROLE_PRIEST']} />}>
 								<Route path="/inicio" element={<HomePage />} />

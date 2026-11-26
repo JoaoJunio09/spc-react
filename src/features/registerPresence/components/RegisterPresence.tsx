@@ -1,5 +1,5 @@
 import { Search } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
 import ConfirmDialog from '../../../components/feedback/ConfirmDialog/ConfirmDialog';
 import type { CatechumenResponse } from '../../../data/catechumen/CatechumenResponse';

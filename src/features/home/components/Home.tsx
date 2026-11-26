@@ -16,8 +16,11 @@ import '../styles/home.css';
 import CalendaryModal from './CalendaryModal';
 import EventDetails from './EventDetails';
 import ErrorMessage from '../../../components/feedback/ErrorMessage';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import WarningMessage from '../../../components/feedback/WarningMessage';
+import { useNavigate } from 'react-router-dom';
 import HomeSkeleton from './HomeSkeleton';
+import StatusBanner from '../../../components/feedback/StatusBanner';
+import { useStatusBannerContext } from '../../../context/StatusBannerContext';
 
 type BannerWelcomeProps = {
   name: string | undefined,
@@ -170,12 +173,7 @@ const Indicators = ({
   )
 }
 
-// PRÓXIMA TAREFA:
-// TO-DO
-// verificar se possui presenças pendentes no IndexedDB, para sincronzar as presenças e finalizar registro de presenças.
-
 function Home() {
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const {
     masses,
     massesDates,
@@ -183,12 +181,24 @@ function Home() {
     name,
     communityOrParish
   } = useHome();
+  const {
+    loading: loadingByPendingPresences,
+    error,
+    contains,
+    otherVaultsWithPending
+  } = usePendingPresences();
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const { daysOfWeek } = useWeekCalendary({ massesDates: massesDates });
   const { events, loadEvent, loading } = useLoadEvent({ masses: masses });
   const { isOpen, setIsOpen }	= useCalendaryModal();
-  const { loading: loadingByPendingPresences, error, contains } = usePendingPresences();
   const { fullName } = useAuthContext();
   const navigate = useNavigate();
+
+  const { 
+    openStatusBanner,
+    message,
+    variant
+  } = useStatusBannerContext();
 
   function handleSelectDate(date: string) {
 		setSelectedDate(date);
@@ -216,7 +226,7 @@ function Home() {
 		);
 	});
 
-  if (contains && !error && !loadingByPendingPresences) {
+  if (contains && otherVaultsWithPending.length === 0 && !loadingByPendingPresences) {
     navigate('/presencas/confirmar?pendente=true');
   }
 
@@ -230,6 +240,33 @@ function Home() {
         {error && (
           <ErrorMessage title='Erro ao sincronizar presenças pendentes' message={error} />
         )}     
+        {otherVaultsWithPending.length > 0 && (
+          <WarningMessage
+            title="Presenças pendentes de outro catequista"
+            message={otherVaultsWithPending.map(vault => {
+              const ownerName = vault.ownerName ?? `catequista ${vault.ownerUserId}`;
+              return (
+                <p key={vault.vaultId} className="mb-2 last:mb-0">
+                  Há presenças registradas off-line no perfil de <strong className="font-extrabold">{ownerName}</strong>.
+                  {' '}Se você usou esse perfil por engano, saia da conta atual, entre como <strong className="font-extrabold">{ownerName}</strong> e finalize o registro das presenças pendentes.
+                </p>
+              );
+            })}
+          >
+            {contains && (
+              <button type="button" onClick={() => navigate('/presencas/confirmar?pendente=true')} className="rounded-lg bg-amber-800 px-4 py-2 font-bold text-white">
+                Continuar minhas presenças pendentes
+              </button>
+            )}
+          </WarningMessage>
+        )}
+
+        <StatusBanner
+          open={openStatusBanner}
+          variant={variant}
+          message={message}
+        />
+        
         <BannerWelcome
           name={name}
           communityOrParish={communityOrParish}
