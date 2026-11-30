@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useConnectionStatus from '../hooks/useConnectionStatus';
 import ConnectionStatusModal from './ConnectionStatusModal';
@@ -21,10 +21,19 @@ function DismissibleConnectionStatusModal({ status }: { status: UnavailableConne
 
 function ConnectionStatusMonitor() {
 	const status = useConnectionStatus();
+	const [delayedStatus, setDelayedStatus] = useState(status);
 
-	if (status === 'online') return null;
+	useEffect(() => {
+		const timeout = setTimeout(() => {
+			setDelayedStatus(status);
+		}, 2000);
 
-	return <DismissibleConnectionStatusModal key={status} status={status} />;
+		return () => clearTimeout(timeout);
+	}, [status]);
+
+	if (delayedStatus === 'online') return null;
+
+	return <DismissibleConnectionStatusModal key={delayedStatus} status={delayedStatus} />;
 }
 
 export default ConnectionStatusMonitor;

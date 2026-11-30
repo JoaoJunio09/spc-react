@@ -45,7 +45,15 @@ function PresenceReviewScreen({
 			{error && <ErrorMessage title="Erro ao salvar" message={error} />}
 			<section className="review-actions">
 				{onBack && <button type="button" onClick={onBack} className="btn-back">{pending ? 'Voltar às missas' : 'Voltar e registrar'}</button>}
-				<button type="button" disabled={isSubmitting || !hasSelectedMass} className="btn-confirm-submit" id="btnSubmit" onClick={onConfirm}>Confirmar presenças</button>
+				<button
+					disabled={isSubmitting || !hasSelectedMass}
+					type="button"
+					className="btn-confirm-submit"
+					id="btnSubmit"
+					onClick={onConfirm}
+				>
+					{isSubmitting ? 'Salvando...' : 'Confirmar presenças'}
+				</button>
 			</section>
 		</div>
 	);

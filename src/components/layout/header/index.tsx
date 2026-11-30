@@ -78,7 +78,7 @@ function Header({ active }: HeaderProps) {
           sticky top-0 z-30
         "
       >
-        <div className="max-w-5xl mx-auto px-4 sm:px-6">
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
 
           {/* ── Mobile layout (<lg) ── */}
           <div className="flex items-center justify-between h-16 lg:hidden">

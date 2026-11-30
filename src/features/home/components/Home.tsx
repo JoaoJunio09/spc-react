@@ -4,23 +4,22 @@ import {
   User
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import ErrorMessage from '../../../components/feedback/ErrorMessage';
+import StatusBanner from '../../../components/feedback/StatusBanner';
+import WarningMessage from '../../../components/feedback/WarningMessage';
 import { useAuthContext } from '../../../context/AuthContext';
+import { useStatusBannerContext } from '../../../context/StatusBannerContext';
+import usePendingPresences from '../../offline/hooks/usePendingPresences';
 import useCalendaryModal from '../hooks/useCalendaryModal';
+import useHome, { type Indicators } from '../hooks/useHome';
 import useLoadEvent from '../hooks/useLoadEvent';
 import useWeekCalendary from '../hooks/useWeekCalendary';
-import WeekOfCalendar from './WeekOfCalendar';
-
-import usePendingPresences from '../../offline/hooks/usePendingPresences';
-import useHome, { type Indicators } from '../hooks/useHome';
 import '../styles/home.css';
 import CalendaryModal from './CalendaryModal';
 import EventDetails from './EventDetails';
-import ErrorMessage from '../../../components/feedback/ErrorMessage';
-import WarningMessage from '../../../components/feedback/WarningMessage';
-import { useNavigate } from 'react-router-dom';
 import HomeSkeleton from './HomeSkeleton';
-import StatusBanner from '../../../components/feedback/StatusBanner';
-import { useStatusBannerContext } from '../../../context/StatusBannerContext';
+import WeekOfCalendar from './WeekOfCalendar';
 
 type BannerWelcomeProps = {
   name: string | undefined,

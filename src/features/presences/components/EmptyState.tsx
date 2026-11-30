@@ -1,6 +1,14 @@
 import { XCircle } from "lucide-react";
 
-function EmptyState() {
+type EmptyStateProps = {
+	title?: string;
+	message?: string;
+};
+
+function EmptyState({
+	title = 'Nenhum catequizando encontrado',
+	message = 'Não há registros correspondentes para o filtro ou termo pesquisado.'
+}: EmptyStateProps) {
 	return (
 		<section className="mb-16">
 			<div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-[#CBD5E1] bg-white px-8 py-16 text-center">
@@ -10,11 +18,11 @@ function EmptyState() {
 
 				<div>
 					<h4 className="mb-1.5 text-xl font-bold text-[var(--text-main)]">
-						Nenhum catequizando encontrado
+						{title}
 					</h4>
 
 					<p className="mx-auto max-w-xs text-[0.95rem] text-[var(--text-muted)]">
-						Não há registros correspondentes para o filtro ou termo pesquisado.
+						{message}
 					</p>
 				</div>
 			</div>

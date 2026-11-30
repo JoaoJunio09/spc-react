@@ -9,6 +9,7 @@ import usePresences from '../hooks/usePresences';
 import Masses from './Masses';
 import Catechumens from './Catechumens';
 import TopProgressBar from '../../../components/feedback/TopProgressBar';
+import EmptyState from './EmptyState';
 
 function Presences() {
 	const { liturgicalCalendars, loading: loadingLiturgicalCalendar, error: errorLiturgicalCalendar } = useLiturgicalCalendar();
@@ -47,6 +48,8 @@ function Presences() {
 	function handleFilterMasses(e: React.ChangeEvent<HTMLSelectElement>) {
 		filterMasses(e.target.value);
 	}
+
+  
 
   return (
     <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-x-hidden">
@@ -100,7 +103,10 @@ function Presences() {
             masses={masses}
             onFilter={filterByMass}
           />
-        : null
+        : !loadingPresences && <EmptyState
+            title="Nenhuma missa encontrada"
+            message="Não há missas cadastradas para o período litúrgico selecionado."
+          />
       }
 
       {masses.length > 0 
