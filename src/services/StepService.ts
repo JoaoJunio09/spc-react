@@ -5,19 +5,16 @@ import api from "./api";
 
 class StepService {
 	BASE_URL: string = '';
-	private accessToken: string = '';
 
-	constructor(accessToken: string) {
+	constructor() {
 		this.BASE_URL = '/api/steps/v1';
-		this.accessToken = accessToken;
 	}
 
 	public async getAll(params: ParamsStepAPI) {
 		try {
 			const response = api.get<StepResponse[]>(this.BASE_URL, {
 				headers: {
-					'Content-Type': 'application/json',
-					'Authorization': `Bearer ${this.accessToken}`
+					'Content-Type': 'application/json'
 				},
 				params
 			});

@@ -8,19 +8,16 @@ import type { PresenceUserSummary } from "../data/presence/PresenceUserSummaryBy
 
 class PresenceService {
 	BASE_URL: string = '';
-	private accessToken: string = '';
 
-	constructor(accessToken: string) {
+	constructor() {
 		this.BASE_URL = '/api/presences/v1';
-		this.accessToken = accessToken;
 	}
 
 	public async getAll(params: ParamsPresenceAPI) {
 		try {
 			const response = await api.get<PresenceResponse[]>(this.BASE_URL, {
 				headers: {
-					'Content-Type': 'application/json',
-					'Authorization': `Bearer ${this.accessToken}`
+					'Content-Type': 'application/json'
 				},
 				params
 			});
@@ -38,11 +35,7 @@ class PresenceService {
 
 	public async registerPresences(presences: PresenceRequest[]) {
 		try {
-			const response = await api.post<PresenceRequest[]>(this.BASE_URL, presences, {
-				headers: {
-					'Authorization': `Bearer ${this.accessToken}`
-				}
-			});
+			const response = await api.post<PresenceRequest[]>(this.BASE_URL, presences);
 			return response.data;
 		}
 		catch (err: any) {
@@ -60,11 +53,7 @@ class PresenceService {
 	public async registerRetroactive(presence: PresenceRequest) {
 		const URL = `${this.BASE_URL}/retroactive`;
 		try {
-			const response = await api.post<PresenceResponse>(URL, presence, {
-				headers: {
-					'Authorization': `Bearer ${this.accessToken}`
-				}
-			});
+			const response = await api.post<PresenceResponse>(URL, presence);
 			return response.data;
 		}
 		catch (err: any) {
@@ -83,9 +72,6 @@ class PresenceService {
 		const URL = `${this.BASE_URL}/summary-by-mass`;
 		try {
 			const response = await api.get<PresenceUserSummary[]>(URL, {
-				headers: {
-					'Authorization': `Bearer ${this.accessToken}`
-				},
 				params
 			});
 			return response.data;

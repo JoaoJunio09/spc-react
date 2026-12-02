@@ -1,13 +1,13 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import type { AccountCredentials } from "../data/auth/AccountCredentials";
+import type { AuthenticatedUser } from "../data/auth/AuthenticatedUser";
 import type { CatechistCredentials } from "../data/auth/CatechistCredentials";
-import type { Token } from "../data/auth/Token";
 import AuthService from "../services/AuthService";
 import CatechistService from "../services/CatechistService";
 
 type AuthContextType = {
-	auth: Token | null;
+	auth: AuthenticatedUser | null;
 
 	username: string | null;
 
@@ -21,7 +21,7 @@ type AuthContextType = {
 
 	signInCatechist(
 		credentials: CatechistCredentials
-	): Promise<Token>;
+	): Promise<AuthenticatedUser>;
 
 	logout(): void;
 
@@ -35,8 +35,8 @@ type AuthProviderProps = {
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
-	const [auth, setAuth] = useState<Token | null>(() => {
-		const stored = sessionStorage.getItem('auth');
+	const [auth, setAuth] = useState<AuthenticatedUser | null>(() => {
+		const stored = sessionStorage.getItem('authenticatedUser');
 		return stored ? JSON.parse(stored) : null;
 	});
 	
@@ -52,11 +52,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
 		const auth = await authService.signIn(credentials);
 
 		sessionStorage.setItem(
-			'auth',
+			'authenticatedUser',
 			JSON.stringify(auth)
 		)
 		setAuth(auth);
-		sessionStorage.removeItem('catechist');
 
 		auth.roles.forEach(role => {
 			if (role === 'ROLE_COORDINATOR' || role === 'ROLE_ADMIN') {
@@ -67,12 +66,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
 		navigate('/inicio');
 	}
 
-	async function signInCatechist(credentials: CatechistCredentials) {		
+	async function signInCatechist(credentials: CatechistCredentials) {
 		const auth = await authService.byCatechist(credentials);
+
 		const catechist = await catechistService.getAll({ username: auth.username });
 
 		sessionStorage.setItem(
-			'auth',
+			'authenticatedUser',
 			JSON.stringify(auth)
 		)
 		setAuth(auth);
@@ -89,9 +89,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
 		return auth;
 	}
 	
-	function logout() {
-		sessionStorage.removeItem('auth');
-		setAuth(null);
+	async function logout() {
+		try {
+			await authService.logout();
+		}
+		finally {
+			sessionStorage.removeItem('authenticatedUser');
+			sessionStorage.removeItem('communityOrParish');
+			sessionStorage.removeItem('catechist');
+
+			setAuth(null);
+			navigate('/');
+		}
 	}
 
 	function hasRole(role: string): boolean {

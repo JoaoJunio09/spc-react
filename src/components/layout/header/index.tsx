@@ -62,7 +62,6 @@ function Header({ active }: HeaderProps) {
 
   function handleLogout() {
     logout();
-    navigate('/', { replace: true });
   }
 
   return (

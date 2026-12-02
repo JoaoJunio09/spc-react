@@ -5,19 +5,16 @@ import api from "./api";
 
 class LiturgicalCalendarService {
 	BASE_URL: string = '';
-	private accessToken: string = '';
 
-	constructor(accessToken: string) {
+	constructor() {
 		this.BASE_URL = '/api/liturgicalCalendars/v1';
-		this.accessToken = accessToken;
 	}
 
 	public async getAll(params: ParamsLiturgicalCalendarAPI) {
 		try {
 			const response = await api.get<LiturgicalCalendarResponse[]>(this.BASE_URL, {
 				headers: {
-					'Content-Type': 'application/json',
-					'Authorization': `Bearer ${this.accessToken}`
+					'Content-Type': 'application/json'
 				},
 				params
 			});
@@ -38,8 +35,7 @@ class LiturgicalCalendarService {
 		try {
 			const response = await api.get<LiturgicalCalendarResponse>(URL, {
 				headers: {
-					'Content-Type': 'application/json',
-					'Authorization': `Bearer ${this.accessToken}`
+					'Content-Type': 'application/json'
 				}
 			});
 

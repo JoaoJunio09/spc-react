@@ -10,14 +10,10 @@ function useWebSocket(onMessage: MessageHandler) {
 	const clientRef = useRef<Client | null>(null);
 
 	const connect = useCallback(() => {
-		if (!auth?.accessToken) return;
+		if (!auth) return;
 
 		const client = new Client({
 			webSocketFactory: () => new SockJs(`${import.meta.env.VITE_API_URL_PROD}/ws`),
-
-			connectHeaders: {
-				Authorization: `Bearer ${auth.accessToken}`,
-			},
 
 			reconnectDelay: 5000,
 
@@ -58,7 +54,7 @@ function useWebSocket(onMessage: MessageHandler) {
 
 		client.activate();
 		clientRef.current = client;
-	}, [auth?.accessToken, hasRole]);
+	}, [auth, hasRole]);
 
 	useEffect(() => {
 		connect();

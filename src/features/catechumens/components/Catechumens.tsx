@@ -7,6 +7,7 @@ type CatechumensScope = {
 }
 
 function Catechumens({ scope }: CatechumensScope) {
+	// carregando os catequizandos e seus dados 2 vezes independente se for geral ou individual de catequista
 	const {
 		selectPage,
 		nextPage,

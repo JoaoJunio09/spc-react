@@ -1,21 +1,25 @@
+import type { AccountCredentials } from "../data/auth/AccountCredentials";
+import type { AuthenticatedUser } from "../data/auth/AuthenticatedUser";
+import type { CatechistCredentials } from "../data/auth/CatechistCredentials";
 import AuthenticationError from "../exceptions/auth/AuthenticationError";
 import InternalServerError from "../exceptions/server/InternalServerError";
-import type { AccountCredentials } from "../data/auth/AccountCredentials";
-import type { CatechistCredentials } from "../data/auth/CatechistCredentials";
-import type { Token } from "../data/auth/Token";
 import api from "./api";
 
 class AuthService {
-	BASE_URL: string = ''; 
+	BASE_URL: string = '/auth'; 
 
-	constructor() {
-		this.BASE_URL = '/auth';
+	public async logout() {
+		try {
+			await api.post(`${this.BASE_URL}/logout`);
+		} catch (err: any) {
+			throw new InternalServerError('Não foi possível efetuar logout');
+		}
 	}
 
 	public async signIn(credentials: AccountCredentials) {
 		const URL = `${this.BASE_URL}/sign`;
 		try {
-			const response = await api.post<Token>(URL, credentials);
+			const response = await api.post<AuthenticatedUser>(URL, credentials);
 			return response.data;
 		}
 		catch (err: any) {
@@ -34,7 +38,7 @@ class AuthService {
 	public async byCatechist(credentials: CatechistCredentials) {
 		const URL = `${this.BASE_URL}/catechist`;
 		try {
-			const response = await api.post<Token>(URL, credentials);
+			const response = await api.post<AuthenticatedUser>(URL, credentials);
 			return response.data;
 		}
 		catch (err: any) {

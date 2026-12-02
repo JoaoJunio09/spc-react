@@ -1,13 +1,9 @@
 import type { CommunityOrParish } from "../../enums/CommunityOrParish"
 
-export interface Token {
+export interface AuthenticatedUser {
 	username: string,
 	fullName: string,
 	communityOrParish?: CommunityOrParish,
 	roles: string[],
-	authenticated: boolean,
-	created: Date,
-	expiration: Date,
-	accessToken: string,
-	refreshToken: string
+	authenticated: boolean
 }

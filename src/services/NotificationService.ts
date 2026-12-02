@@ -4,20 +4,14 @@ import api from "./api";
 
 class NotificationService {
 	BASE_URL: string = '';
-	private accessToken: string = '';
 
-	constructor(accessToken: string) {
+	constructor() {
 		this.BASE_URL = '/api/notifications/v1';
-		this.accessToken = accessToken;
 	}
 
 	public async getHistory() {
 		try {
-			const response = await api.get<NotificationDTO[]>(this.BASE_URL, {
-				headers: {
-					'Authorization': `Bearer ${this.accessToken}`
-				}
-			});
+			const response = await api.get<NotificationDTO[]>(this.BASE_URL);
 			return response.data;
 		}
 		catch (err: any) {
@@ -32,11 +26,7 @@ class NotificationService {
 	public async markAsRead(id: number) {
 		const URL = `${this.BASE_URL}/${id}/read`;
 		try {
-			const response = await api.patch<NotificationDTO[]>(URL, {
-				headers: {
-					'Authorization': `Bearer ${this.accessToken}`
-				}
-			});
+			const response = await api.patch<NotificationDTO[]>(URL);
 			return response.data;
 		}
 		catch (err: any) {
@@ -51,11 +41,7 @@ class NotificationService {
 	public async markAllAsRead() {
 		const URL = `${this.BASE_URL}/read-all`;
 		try {
-			const response = await api.patch<NotificationDTO[]>(URL, {
-				headers: {
-					'Authorization': `Bearer ${this.accessToken}`
-				}
-			});
+			const response = await api.patch<NotificationDTO[]>(URL);
 			return response.data;
 		}
 		catch (err: any) {

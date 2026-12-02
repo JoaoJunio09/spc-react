@@ -8,17 +8,15 @@ import api from "./api";
 
 class CatechumenService {
 	BASE_URL: string = '';
-	private accessToken: string = '';
 
-	constructor(accessToken: string) {
+	constructor() {
 		this.BASE_URL = '/api/catechumens/v1';
-		this.accessToken = accessToken;
 	}
 
 	public async getAll(signal: AbortSignal | undefined ) {
 		const response = await api.get<CatechumenResponse[]>(
 			this.BASE_URL,
-			{ headers: { 'Authorization': `Bearer ${this.accessToken}` }, signal }
+			{ signal }
 		);
 
 		return response.data;
@@ -32,8 +30,7 @@ class CatechumenService {
 		try {
 			const response = await api.get<CatechumenPage>(`${this.BASE_URL}/filter`, {
 				headers: {
-					'Content-Type': 'application/json',
-					'Authorization': `Bearer ${this.accessToken}`
+					'Content-Type': 'application/json'
 				},
 				params: {
 					...params,
@@ -64,8 +61,7 @@ class CatechumenService {
 		try {
 			const response = await api.get<CatechumenDashboardResponse>(URL, {
 				headers: {
-					'Content-Type': 'application/json',
-					'Authorization': `Bearer ${this.accessToken}`
+					'Content-Type': 'application/json'
 				}
 			});
 			return response.data;
@@ -88,8 +84,7 @@ class CatechumenService {
 		try {
 			const response = await api.get<CatechumenResponse>(URL, {
 				headers: {
-					'Content-Type': 'application/json',
-					'Authorization': `Bearer ${this.accessToken}`
+					'Content-Type': 'application/json'
 				}
 			});
 			return response.data;

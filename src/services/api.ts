@@ -1,26 +1,53 @@
 import axios from "axios";
-import type { Token } from "../data/auth/Token";
 
 const api = axios.create({
-	baseURL: import.meta.env.VITE_API_URL_DEV
+	baseURL: import.meta.env.VITE_API_URL_DEV,
+	withCredentials: true,
+	xsrfCookieName: 'XSRF-TOKEN',
+	xsrfHeaderName: 'X-XSRF-TOKEN',
+	withXSRFToken: true
 });
 
-api.interceptors.request.use((config) => {
-	let auth: Token | null = null;
-	const authStorage = sessionStorage.getItem('auth');
-	if (authStorage) {
-		auth = JSON.parse(authStorage);
-	}
-	const token = auth?.accessToken;
+let csrfRequest: Promise<void> | null = null;
 
-	if (token) {
-		config.headers.Authorization = `Bearer ${token}`;
+// verifica se possui cookie CSRF
+function hasCsrfCookie(): boolean {
+	return document.cookie.split(';').some((cookie) => {
+		const value = cookie.trim();
+		return value.startsWith('XSRF-TOKEN=') && value.length > 'XSRF-TOKEN='.length;
+	});
+}
+
+// função que garante cookie CSRF
+async function ensureCsrfCookie(): Promise<void> {
+	// se possuir cookie não faz nada
+	if (hasCsrfCookie()) return;
+
+	// se não possuir cookie, servidor cria cria outro
+	if (!csrfRequest) {
+		csrfRequest = api.get('/auth/csrf').then(() => {
+			if (!hasCsrfCookie()) {
+				throw new Error('Não foi possível preparar a proteção CSRF. Tente novamente.');
+			}
+		}).finally(() => {
+			csrfRequest = null;
+		});
 	}
 
+	await csrfRequest;
+}
+
+// api intercepta req's que alteram dados
+api.interceptors.request.use(async (config) => {
+	const method = config.method?.toLowerCase() ?? 'get';
+	if (['post', 'put', 'patch', 'delete'].includes(method)) {
+		// garante cookie CSRF
+		await ensureCsrfCookie();
+	}
+	// api seta de forma padrão no navegador, não de forma customizada:
+	// return config.headers.set('[XSRF-HEADER-NAME]', 'XSRF-VALUE');
 	return config;
 });
-
-let isRedirecting = false;
 
 api.interceptors.response.use(
 	(response) => response,
@@ -28,14 +55,6 @@ api.interceptors.response.use(
 		const status = error.response?.status;
 
 		switch (status) {
-			case 401:
-				if (status && !isRedirecting) {
-					isRedirecting = true;
-					sessionStorage.removeItem('auth');
-					window.location.replace('/');
-					break;
-				}
-				break;
 			case 403:
 				window.location.replace('/unauthorized');
 				break;

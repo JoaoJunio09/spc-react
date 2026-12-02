@@ -23,7 +23,7 @@ function useCatechumens(scope: string) {
 	const [catechistId, setCatechistId] = useState<number | null>(null);
 	const [pageableParamsAPI, setPageableParamsAPI] = useState<PageableParamsAPI>({
 		page: 0,
-		size: 20,
+		size: 10,
 		direction: 'asc'
 	});
 

@@ -115,12 +115,11 @@ function useAuth({ loadCatechistOptions = false } = {}) {
 		}
 
 		try {
-			const session = await loginCatechist(credentials);
+			await loginCatechist(credentials);
 
 			await prepareCatechumensOffline(
 				credentials.catechistId,
-				catechists.find(catechist => catechist.id === credentials.catechistId),
-				session.accessToken
+				catechists.find(catechist => catechist.id === credentials.catechistId)
 			);
 
 			toast.dismiss();
@@ -156,8 +155,7 @@ function useAuth({ loadCatechistOptions = false } = {}) {
 
 	async function prepareCatechumensOffline(
 		catechistId: number,
-		catechist: CatechistResponse | undefined,
-		accessToken: string
+		catechist: CatechistResponse | undefined
 	): Promise<{
 		vaultId: string;
 		catechumens: CatechumenResponse[];
@@ -168,7 +166,7 @@ function useAuth({ loadCatechistOptions = false } = {}) {
 		let catechumens = await findAllCatechumens(vault.vaultId);
 
 		if (catechumens.length === 0) {
-			const remoteCatechumens = await new CatechumenService(accessToken).getAll(undefined);
+			const remoteCatechumens = await new CatechumenService().getAll(undefined);
 
 			await saveCatechumens(vault.vaultId, remoteCatechumens);
 
