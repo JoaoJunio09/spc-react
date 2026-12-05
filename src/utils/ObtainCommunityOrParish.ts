@@ -1,18 +1,7 @@
 import type { CommunityOrParish } from "../enums/CommunityOrParish";
 
-function obtain(): CommunityOrParish | null {
-	let communityOrParish: CommunityOrParish | null = null;
-
-	const communityOrParishStorage = sessionStorage.getItem('communityOrParish');
-		
-	if (communityOrParishStorage === 'SAO_SEBASTIAO') {
-		communityOrParish = "SAO_SEBASTIAO";
-	}
-	else if (communityOrParishStorage === 'DIVINO_ESPIRITO_SANTO') {
-		communityOrParish = "DIVINO_ESPIRITO_SANTO";
-	}
-
-	return communityOrParish;
+function obtain(communityOrParish: CommunityOrParish | null | undefined): CommunityOrParish | null {
+	return communityOrParish ?? null;
 }
 
 export const ObtainCommunityOrParish = {

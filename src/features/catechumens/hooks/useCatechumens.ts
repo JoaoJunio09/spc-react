@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
-import type { CatechistResponse } from "../../../data/catechist/CatechistResponse";
+import { useMemo, useState } from "react";
 import type { CatechumenResponse } from "../../../data/catechumen/CatechumenResponse";
 import { emptyPageable } from "../../../data/pageable/Pageable";
 import type { PageableParamsAPI } from "../../../data/pageable/PageableParamsAPI";
@@ -9,6 +8,7 @@ import useDebounce from "../../../hooks/useDebounce";
 import useMassService from "../../../hooks/useMassService";
 import useStepService from "../../../hooks/useStepService";
 import useCatechistService from "../../../hooks/useCatechistService";
+import useAuthenticatedCatechist from "../../../hooks/useAuthenticatedCatechist";
 
 export type GeneralDataType = {
 	totalCatechumens?: number,
@@ -20,7 +20,9 @@ export type GeneralDataType = {
 
 function useCatechumens(scope: string) {
 	const [fullName, setFullName] = useState('');
-	const [catechistId, setCatechistId] = useState<number | null>(null);
+	const [selectedCatechistId, setCatechistId] = useState<number | null>(null);
+	const { catechist, loading: loadingCatechist, error: catechistError } = useAuthenticatedCatechist();
+	const catechistId = scope === 'mine' ? catechist?.id ?? null : selectedCatechistId;
 	const [pageableParamsAPI, setPageableParamsAPI] = useState<PageableParamsAPI>({
 		page: 0,
 		size: 10,
@@ -33,12 +35,6 @@ function useCatechumens(scope: string) {
 	const catechistService = useCatechistService();
 
 	const debouncedName = useDebounce(fullName, 1000);
-
-	useEffect(() => {
-		if (scope === 'mine') {
-			loadCatechist();
-		}
-	}, []);
 
 	const queryNumberOfMasses = useQuery({
 		queryKey: ['numberOfMasses'],
@@ -55,13 +51,14 @@ function useCatechumens(scope: string) {
 		queryFn: () => stepService.getAll({
 			catechistId: catechistId ?? undefined
 		}),
-		enabled: !!catechistId,
+		enabled: scope === 'mine' && !!catechistId,
 		retry: 3
 	});
 
 	const queryCatechists = useQuery({
 		queryKey: ['catechists'],
-		queryFn: () => catechistService.getAll({})
+		queryFn: () => catechistService.getAll({}),
+		enabled: scope === 'all'
 	});
 
 	const queryMineCatechumensGeneral = useQuery({
@@ -72,13 +69,14 @@ function useCatechumens(scope: string) {
 		queryFn: () => catechumenService.filter({
 			catechistId: catechistId ?? undefined
 		}),
-		enabled: !!catechistId,
+		enabled: scope === 'mine' && !!catechistId,
 		retry: 3
 	});
 
 	const queryAllCatechumensGeneral = useQuery({
 		queryKey: ['allGeneralData'],
 		queryFn: () => catechumenService.retrieveDashboard(),
+		enabled: scope === 'all',
 		retry: 3
 	});
 
@@ -93,7 +91,7 @@ function useCatechumens(scope: string) {
 			fullName: debouncedName ?? undefined,
 			signal
 		}),
-		enabled: !!debouncedName || !!catechistId,
+		enabled: scope === 'mine' && !!catechistId,
 		retry: 3
 	});
 
@@ -110,6 +108,7 @@ function useCatechumens(scope: string) {
 			catechistId: catechistId ?? undefined,
 			signal
 		}),
+		enabled: scope === 'all',
 		retry: 3
 	});
 
@@ -155,18 +154,6 @@ function useCatechumens(scope: string) {
 			}
 		});
 		return attention;
-	}
-
-	function loadCatechist() {
-		let catechist: CatechistResponse | null = null;
-		const catechistStorage = sessionStorage.getItem('catechist');
-
-		if (!catechistStorage) {
-			return;
-		}
-
-		catechist = JSON.parse(catechistStorage);
-		setCatechistId(Number(catechist?.id));
 	}
 
 	function search(value: string) {
@@ -223,7 +210,8 @@ function useCatechumens(scope: string) {
 		catechistId,
 		filterByCatechist,
 		isLoadingCatechists: queryCatechists.isLoading,
-		isLoadingMineCatechumens: queryMineCatechumens.isLoading,
+		catechistError,
+		isLoadingMineCatechumens: loadingCatechist || queryMineCatechumens.isLoading,
 		isLoadingAllCatechumens: queryAllCatechumens.isLoading,
 	}
 }

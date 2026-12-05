@@ -1,11 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { toast } from 'react-toastify';
 import InfoDialog from '../../../components/feedback/InfoDialog';
-import { useAuthContext } from '../../../context/AuthContext';
-import { useStatusBannerContext } from '../../../context/StatusBannerContext';
-import type { PresenceRequest } from '../../../data/presence/PresenceRequest';
-import { findVaultByCatechistId, removePendingAttendances } from '../../../services/IndexedDb';
 import '../../home/styles/home.css';
 import useConfirmPresense from '../hooks/useConfirmPresence';
 import useConfirmPresenceMasses from '../hooks/useConfirmPresenceMasses';

@@ -1,13 +1,18 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import axios from "axios";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import type { AccountCredentials } from "../data/auth/AccountCredentials";
 import type { AuthenticatedUser } from "../data/auth/AuthenticatedUser";
 import type { CatechistCredentials } from "../data/auth/CatechistCredentials";
 import AuthService from "../services/AuthService";
-import CatechistService from "../services/CatechistService";
+import { useReactToPrint } from "react-to-print";
 
 type AuthContextType = {
 	auth: AuthenticatedUser | null;
+
+	loadingAuth: boolean;
+
+	authError: string | null;
 
 	username: string | null;
 
@@ -23,7 +28,7 @@ type AuthContextType = {
 		credentials: CatechistCredentials
 	): Promise<AuthenticatedUser>;
 
-	logout(): void;
+	logout(): Promise<void>;
 
 	hasRole(role: string): boolean;
 }
@@ -35,71 +40,94 @@ type AuthProviderProps = {
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
-	const [auth, setAuth] = useState<AuthenticatedUser | null>(() => {
-		const stored = sessionStorage.getItem('authenticatedUser');
-		return stored ? JSON.parse(stored) : null;
-	});
+	const [auth, setAuth] = useState<AuthenticatedUser | null>(null);
+	const [loadingAuth, setLoadingAuth] = useState(true);
+	const [authError, setAuthError] = useState<string | null>(null);
+	
+	const authVersion = useRef(0);
 	
 	const username = auth?.username ?? null;
 	const fullName = auth?.fullName ?? null;
 
 	const authService = useMemo(() => new AuthService(), []);
-	const catechistService = useMemo(() => new CatechistService(), []);
 
 	const navigate = useNavigate();
 
-	async function signIn(credentials: AccountCredentials) {
-		const auth = await authService.signIn(credentials);
+	async function authenticate(
+		performLogin: () => Promise<unknown>
+	): Promise<AuthenticatedUser> {
+		const version = ++authVersion.current;
 
-		sessionStorage.setItem(
-			'authenticatedUser',
-			JSON.stringify(auth)
-		)
-		setAuth(auth);
+		setAuthError(null);
 
-		auth.roles.forEach(role => {
-			if (role === 'ROLE_COORDINATOR' || role === 'ROLE_ADMIN') {
-				sessionStorage.removeItem('communityOrParish');
+		function assertCurrent() {
+			if (version != authVersion.current) {
+				throw new axios.CanceledError('Operação de autenticação substituída');
 			}
-		});
+		}
 
-		navigate('/inicio');
+		try {
+			await performLogin();
+			assertCurrent();
+
+			const user = await authService.me();
+			assertCurrent();
+
+			setAuth(null);
+			setAuthError(null);
+			navigate('/');
+
+			return user;
+		}
+		catch (err) {
+			assertCurrent();
+			throw err;
+		}
+		finally {
+			if (version == authVersion.current) {
+				setLoadingAuth(false);
+			}
+		}
+	}
+
+	async function signIn(credentials: AccountCredentials) {
+		await authenticate(() => authService.signIn(credentials));
 	}
 
 	async function signInCatechist(credentials: CatechistCredentials) {
-		const auth = await authService.byCatechist(credentials);
-
-		const catechist = await catechistService.getAll({ username: auth.username });
-
-		sessionStorage.setItem(
-			'authenticatedUser',
-			JSON.stringify(auth)
-		)
-		setAuth(auth);
-
-		if (auth.communityOrParish && catechist) {
-			sessionStorage.setItem('communityOrParish', auth.communityOrParish);
-			sessionStorage.setItem(
-				'catechist',
-				JSON.stringify(catechist[0])
-			);
-		}
-		
-		navigate('/inicio');
-		return auth;
+		return await authenticate(() => authService.byCatechist(credentials));
 	}
 	
 	async function logout() {
+
+		const version = ++authVersion.current;
+
+		function assertCurrent() {
+			if (version !== authVersion.current) {
+				throw new axios.CanceledError('Operação de logout substituída');
+			}
+		}
+
 		try {
 			await authService.logout();
-		}
-		finally {
+			assertCurrent();
+
 			sessionStorage.removeItem('authenticatedUser');
 			sessionStorage.removeItem('communityOrParish');
 			sessionStorage.removeItem('catechist');
 
 			setAuth(null);
-			navigate('/');
+			setAuthError(null);
+			navigate('/', { replace: true });
+		}
+		catch (err) {
+			assertCurrent();
+			throw err;
+		}
+		finally {
+			if (version === authVersion.current) {
+				setLoadingAuth(false);
+			}
 		}
 	}
 
@@ -110,10 +138,91 @@ export function AuthProvider({ children }: AuthProviderProps) {
 		return auth.roles.includes(role);
 	}
 
+	useEffect(() => {
+    let active = true;
+		const version = authVersion.current;
+
+		function isCurrent() {
+			return active && version === authVersion.current;
+		}
+
+    async function loadAuthenticatedUser() {
+			if (!isCurrent()) return;
+
+			try {
+				const user = await authService.me();
+
+				if (!isCurrent()) return;
+
+				if (active) {
+					setAuth(user);
+				}
+			} catch (error: unknown) {
+				if (!isCurrent()) return;
+
+				if (!active) return;
+
+				if (axios.isAxiosError(error) && error.response?.status === 401) {
+					setAuth(null);
+				} else {
+					setAuthError('Não foi possível verificar sua autenticação.');
+				}
+			} finally {
+				if (isCurrent()) {
+					setLoadingAuth(false);
+				}
+			}
+    }
+
+    const timeoutId = window.setTimeout(() => {
+			void loadAuthenticatedUser();
+    }, 2000);
+
+    return () => {
+			active = false;
+			window.clearTimeout(timeoutId);
+			authVersion.current += 1;
+    };
+	}, [authService]);
+
+	useEffect(() => {
+		function handleSessionExpired() {
+			authVersion.current += 1;
+
+			setAuth(null);
+			setAuthError(null);
+			setLoadingAuth(false);
+
+			sessionStorage.removeItem('authenticatedUser');
+			sessionStorage.removeItem('communityOrParish');
+			sessionStorage.removeItem('catechist');
+
+			// Evita redirecionar quem já estava sem autenticação,
+			// por exemplo durante a verificação inicial de /auth/me.
+			if (auth !== null) {
+				navigate('/', { replace: true });
+			}
+		}
+
+		window.addEventListener(
+			'auth:session-expired',
+			handleSessionExpired
+		);
+
+		return () => {
+			window.removeEventListener(
+				'auth:session-expired',
+				handleSessionExpired
+			);
+		};
+	}, [auth, navigate]);
+
 	return (
 		<AuthContext
 			value={{
 				auth,
+				loadingAuth,
+				authError,
 				username,
 				fullName,
 				isAuthenticated: auth !== null,

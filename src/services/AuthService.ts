@@ -1,3 +1,4 @@
+import axios from "axios";
 import type { AccountCredentials } from "../data/auth/AccountCredentials";
 import type { AuthenticatedUser } from "../data/auth/AuthenticatedUser";
 import type { CatechistCredentials } from "../data/auth/CatechistCredentials";
@@ -6,14 +7,15 @@ import InternalServerError from "../exceptions/server/InternalServerError";
 import api from "./api";
 
 class AuthService {
-	BASE_URL: string = '/auth'; 
+	BASE_URL: string = '/auth';
 
-	public async logout() {
-		try {
-			await api.post(`${this.BASE_URL}/logout`);
-		} catch (err: any) {
-			throw new InternalServerError('Não foi possível efetuar logout');
-		}
+	public async me(): Promise<AuthenticatedUser> {
+		const response = await api.get<AuthenticatedUser>(`${this.BASE_URL}/me`);
+    return response.data;
+	}
+
+	public async logout(): Promise<void> {
+		await api.post(`${this.BASE_URL}/logout`);
 	}
 
 	public async signIn(credentials: AccountCredentials) {
@@ -23,12 +25,16 @@ class AuthService {
 			return response.data;
 		}
 		catch (err: any) {
-			if (err?.response?.status === 403) {
-				throw new AuthenticationError('Não foi possível autenticar usuário');
-			}
+			if (axios.isAxiosError(err)) {
+				const status = err.response?.status;
+			
+				if (err?.response?.status === 401) {
+					throw new AuthenticationError('Não foi possível autenticar com os dados informados');
+				}
 
-			if (err?.response?.status === 500) {
-				throw new InternalServerError('Usuário ou senha inválidos');
+				if (status !== undefined && status >= 500) {
+					throw new InternalServerError('O servidor não conseguiu concluir o login. Tente novamente');
+				}
 			}
 
 			throw err;
@@ -42,12 +48,16 @@ class AuthService {
 			return response.data;
 		}
 		catch (err: any) {
-			if (err?.response?.status === 403) {
-				throw new AuthenticationError('Não foi possível autenticar usuário');
-			}
+			if (axios.isAxiosError(err)) {
+				const status = err.response?.status;
+			
+				if (err?.response?.status === 401) {
+					throw new AuthenticationError('Não foi possível autenticar com os dados informados');
+				}
 
-			if (err?.response?.status === 500) {
-				throw new InternalServerError('Catequista inválido');
+				if (status !== undefined && status >= 500) {
+					throw new InternalServerError('O servidor não conseguiu concluir o login. Tente novamente');
+				}
 			}
 
 			throw err;

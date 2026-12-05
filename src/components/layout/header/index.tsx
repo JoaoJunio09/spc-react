@@ -7,6 +7,8 @@ import type { CommunityOrParish } from '../../../enums/CommunityOrParish';
 import NotificationDrawer from '../../../features/notifications/components/NotificationDrawer';
 import useNotifications from '../../../features/notifications/hooks/useNotifications';
 import Nav, { DesktopNav } from '../nav';
+import { toast } from 'react-toastify';
+import axios from 'axios';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -15,13 +17,6 @@ type HeaderProps = {
 };
 
 // ─── Community label helpers ──────────────────────────────────────────────────
-
-function getCommunityOrParish(): CommunityOrParish | null {
-  const stored = sessionStorage.getItem('communityOrParish');
-  if (stored === 'SAO_SEBASTIAO') return 'SAO_SEBASTIAO';
-  if (stored === 'DIVINO_ESPIRITO_SANTO') return 'DIVINO_ESPIRITO_SANTO';
-  return null;
-}
 
 function CommunityLabel({ communityOrParish }: { communityOrParish: CommunityOrParish | null }) {
   if (communityOrParish === 'SAO_SEBASTIAO') {
@@ -54,14 +49,23 @@ function Header({ active }: HeaderProps) {
   const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications();
   const { auth, logout } = useAuthContext();
   const navigate = useNavigate();
-  const communityOrParish = getCommunityOrParish();
+  const communityOrParish = auth?.communityOrParish ?? null;
 
   function activateTheMenu(menuKey: string): string {
     return active === menuKey ? 'active' : '';
   }
 
-  function handleLogout() {
-    logout();
+  async function handleLogout() {
+    try {
+      await logout();
+    }
+    catch(err) {
+      if (axios.isCancel(err)) return;
+
+      toast.error(
+        'Não foi possível confirmar a saída. Verifique sua conexão e tente novamente.'
+      );
+    }
   }
 
   return (

@@ -11,6 +11,7 @@ import InternalServerError from "../../../exceptions/server/InternalServerError"
 import useCatechistService from "../../../hooks/useCatechistService";
 import CatechumenService from "../../../services/CatechumenService";
 import { findAllCatechumens, getOrCreateVault, saveCatechumens } from "../../../services/IndexedDb";
+import axios from "axios";
 
 function assingsCommunityOrParish(selectedCode: string): CommunityOrParish | null {
 	if (selectedCode === '0') return 'SAO_SEBASTIAO';
@@ -125,6 +126,8 @@ function useAuth({ loadCatechistOptions = false } = {}) {
 			toast.dismiss();
 		}
 		catch (err) {
+			if (axios.isCancel(err)) return;
+
 			if (err instanceof AuthenticationError) {
 				setError(err.message);
 			} else if (err instanceof InternalServerError) {
@@ -144,7 +147,8 @@ function useAuth({ loadCatechistOptions = false } = {}) {
 		let active = true;
 		void catechistService.getAll({}).then((data) => {
 			if (active) setCatechists(data);
-		}).catch(() => {
+		}).catch((err) => {
+			if (axios.isCancel(err)) return;
 			if (active) setError('Não foi possível carregar a lista de catequistas.');
 		});
 

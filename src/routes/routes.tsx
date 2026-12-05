@@ -24,10 +24,10 @@ import ReleaseV1Page from "../pages/release/ReleaseV1Page";
 import ReleasesPage from "../pages/release/ReleasesPage";
 import ProtectedRoute from "./ProtectedRoute";
 import ScrollToTop from "./ScrollToTop";
+import PlatformAdmin from "../features/platform/components/PlatformAdmin";
 
-function RoutesApp() {
+function ParishRoutes() {
 	return (
-		<BrowserRouter>
 			<AuthProvider>
 				<StatusBannerProvider>
 					<PresenceProvider>
@@ -67,8 +67,16 @@ function RoutesApp() {
 					</PresenceProvider>
 				</StatusBannerProvider>
 			</AuthProvider>
-		</BrowserRouter>
 	)
+}
+
+// The visual preview is independent from the live application's providers.
+// Opening /admin performs no authentication or application API requests.
+function RoutesApp() {
+    return <BrowserRouter><Routes>
+        <Route path="/admin/*" element={<PlatformAdmin />} />
+        <Route path="*" element={<ParishRoutes />} />
+    </Routes></BrowserRouter>;
 }
 
 export default RoutesApp;

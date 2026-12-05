@@ -7,11 +7,23 @@ type ProtectedRouteProps = {
 }
 
 function ProtectedRoute({ roles }: ProtectedRouteProps) {
-	const { auth } = useAuthContext();
+	const { auth, loadingAuth, authError } = useAuthContext();
 
-	if (!auth) return <Navigate to='/unauthorized' replace />
+	if (loadingAuth) {
+		return <p role="status">Verificando autenticação...</p>;
+	}
 
-	if (!auth) return null;
+	 if (authError) {
+			return (
+				<div role="alert">
+					<p>{authError}</p>
+					<button onClick={() => window.location.reload()}>Tentar novamente</button>
+				</div>
+			);
+    }
+
+	if (!auth) return <Navigate to="/" replace />;
+
 	const hasPermission = roles.some(role => auth?.roles.includes(role));
 
 	if (!hasPermission) {

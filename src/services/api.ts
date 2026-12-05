@@ -1,5 +1,13 @@
 import axios from "axios";
 
+declare module 'axios' {
+	interface InternalAxiosRequestConfig {
+		_retry?: boolean;
+	}
+}
+
+let refreshPromise: Promise<void> | null = null;
+
 const api = axios.create({
 	baseURL: import.meta.env.VITE_API_URL_DEV,
 	withCredentials: true,
@@ -50,20 +58,54 @@ api.interceptors.request.use(async (config) => {
 });
 
 api.interceptors.response.use(
-	(response) => response,
-	(error) => {
+	response => response,
+	async error => {
 		const status = error.response?.status;
+		const originalRequest = error.config;
+		const url = originalRequest?.url ?? '';
 
-		switch (status) {
-			case 403:
-				window.location.replace('/unauthorized');
-				break;
-			case 404:
-				window.location.replace('/notfound');
-				break;
+		if (status === 404) {
+			window.location.replace('/notfound');
 		}
 
-		return Promise.reject(error);
+		const isAuthEndpoint =
+			url.includes('/auth/refresh') ||
+			url.includes('/auth/catechist') ||
+			url.includes('/auth/sign') ||
+			url.includes('/auth/csrf') ||
+			url.includes('/auth/logout');
+
+		if (
+			status !== 401 ||
+			!originalRequest ||
+			originalRequest._retry ||
+			isAuthEndpoint
+		) {
+			return Promise.reject(error);
+		}
+
+		originalRequest._retry = true;
+
+		try {
+			if (!refreshPromise) {
+				refreshPromise = api
+					.post('/auth/refresh')
+					.then(() => undefined)
+					.finally(() => {
+						refreshPromise = null;
+					});
+			}
+
+			await refreshPromise;
+			return await api.request(originalRequest);
+		}
+		catch (refreshError) {
+      if (axios.isAxiosError(refreshError) && refreshError.response?.status === 401) {
+        window.dispatchEvent(new Event("auth:session-expired"));
+      }
+
+      return Promise.reject(refreshError);
+    }
 	}
 )
 

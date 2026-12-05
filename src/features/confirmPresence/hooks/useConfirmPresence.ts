@@ -2,10 +2,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { usePresenceContext } from "../../../context/PresenceContext";
-import type { CatechistResponse } from "../../../data/catechist/CatechistResponse";
 import type { CatechumenResponse } from "../../../data/catechumen/CatechumenResponse";
 import type { PresenceRequest } from "../../../data/presence/PresenceRequest";
 import usePresenceService from "../../../hooks/usePresenceService";
+import useAuthenticatedCatechist from "../../../hooks/useAuthenticatedCatechist";
 import type { InfoDialogState } from "../../../types/InfoDialogState";
 import { useStatusBannerContext } from "../../../context/StatusBannerContext";
 import { useAuthContext } from "../../../context/AuthContext";
@@ -25,10 +25,8 @@ function useConfirmPresense() {
 		const stored = sessionStorage.getItem('@catechumensPresent');
 		return stored ? JSON.parse(stored) as CatechumenResponse[] : [];
 	});
-	const [catechistId] = useState<number>(() => {
-		const stored = sessionStorage.getItem('catechist');
-		return stored ? (JSON.parse(stored) as CatechistResponse).id : 0;
-	});
+	const { catechist, loading: loadingCatechist, error: catechistError } = useAuthenticatedCatechist();
+	const catechistId = catechist?.id;
 
 	const presenceService = usePresenceService();
 
@@ -75,9 +73,13 @@ function useConfirmPresense() {
 			setError('Usuário não definido');
 			return;
 		}
+		if (pending && (loadingCatechist || !catechistId)) {
+			setError(catechistError ?? 'Aguarde o carregamento do perfil do catequista responsável pelas presenças.');
+			return;
+		}
 
 		try {
-			const vault = pending ? await findVaultByCatechistId(catechistId) : null;
+			const vault = pending && catechistId ? await findVaultByCatechistId(catechistId) : null;
 			if (pending && (!vault || vault.ownerUserId !== catechistId)) {
 				setError('Entre com o catequista responsável por estas presenças.');
 				return;
@@ -109,8 +111,8 @@ function useConfirmPresense() {
 	}
 	
 	return {
-		error,
-		loading: confirmPresenceMutation.isPending,
+		error: error ?? (pending ? catechistError : null),
+		loading: confirmPresenceMutation.isPending || (pending && loadingCatechist),
 		pending,
 		pendingPresences,
 		catechumensConfirm,
