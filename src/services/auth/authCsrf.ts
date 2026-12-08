@@ -10,11 +10,18 @@ type PendingCsrf = {
 
 let csrfRequest: PendingCsrf | null = null;
 
-export function hasCsrfCookie(): boolean {
-  return document.cookie.split(';').some(cookie => {
+export function readCsrfCookie(): string | null {
+  for (const cookie of document.cookie.split(';')) {
     const value = cookie.trim();
-    return value.startsWith('XSRF-TOKEN=') && value.length > 'XSRF-TOKEN='.length;
-  });
+    if (value.startsWith('XSRF-TOKEN=')) {
+      return value.slice('XSRF-TOKEN='.length) || null;
+    }
+  }
+  return null;
+}
+
+export function hasCsrfCookie(): boolean {
+  return readCsrfCookie() !== null;
 }
 
 export async function ensureCsrfCookie(

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" role="img" aria-labelledby="title desc">
+  <title id="title">Logo SPC</title>
+  <desc id="desc">Marca SPC em vermelho escuro, com uma cruz dourada dentro de um arco inspirado na arquitetura de igrejas e detalhes em laranja e amarelo.</desc>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M72 195V89C72 57 91 32 120 15c29 17 48 42 48 74v106" stroke="#A51F2B" stroke-width="8"/>
+    <path d="M87 193V91c0-23 12-42 33-57 21 15 33 34 33 57v102" stroke="#E46B2C" stroke-width="3"/>
+    <path d="M120 66v93M94 97h52" stroke="#D8A52B" stroke-width="10"/>
+    <path d="M72 194h96" stroke="#A51F2B" stroke-width="8"/>
+  </g>
+  <text x="209" y="165" fill="#A51F2B" font-family="Georgia, 'Times New Roman', serif" font-size="136" font-weight="700" letter-spacing="3">SPC</text>
+  <path d="M212 186h308" stroke="#A51F2B" stroke-width="4" stroke-linecap="round"/>
+  <path d="M527 186h55" stroke="#E46B2C" stroke-width="4" stroke-linecap="round"/>
+  <path d="M589 186h55" stroke="#D8A52B" stroke-width="4" stroke-linecap="round"/>
+</svg>
