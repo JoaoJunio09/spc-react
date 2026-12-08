@@ -5,7 +5,7 @@ import type { AccountCredentials } from "../data/auth/AccountCredentials";
 import type { AuthenticatedUser } from "../data/auth/AuthenticatedUser";
 import type { CatechistCredentials } from "../data/auth/CatechistCredentials";
 import AuthService from "../services/AuthService";
-import { advanceAuthVersion, getAuthVersion } from "../services/authVersion";
+import { advanceAuthVersion, getAuthVersion } from "../services/auth/authVersion";
 import {
 	advanceCookieRevision,
 	advanceIdentifyRevision,
@@ -14,7 +14,7 @@ import {
 	isCurrentSessionExpiredNotice,
 	SESSION_EXPIRED_KEY,
 	withAuthCookiesLock
-} from "../services/authCookieLock";
+} from "../services/auth/authCookieLock";
 import { useQueryClient } from "@tanstack/react-query";
 import { AuthContext } from './authContextValue';
 

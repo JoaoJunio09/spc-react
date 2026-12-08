@@ -1,6 +1,6 @@
 import axios from 'axios';
-import { installAuthRequestHandling } from './authRequest';
-import { installAuthResponseHandling } from './authResponse';
+import { installAuthRequestHandling } from './auth/authRequest';
+import { installAuthResponseHandling } from './auth/authResponse';
 import { apiBaseUrl } from './apiBaseUrl';
 
 // A instância auxiliar não usa o interceptor de resposta: um 401 no refresh

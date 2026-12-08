@@ -1,76 +1,73 @@
-import { useCallback, useEffect, useState } from "react";
-import { useAuthContext } from "../../../context/authContextValue";
-import type { NotificationDTO } from "../../../data/notification/NotificationDTO";
-import useNotificationService from "../../../hooks/useNotificationService";
-import useWebSocket from "../../../hooks/useWebSocket";
+import { useCallback, useEffect, useState } from 'react';
+import { useAuthContext } from '../../../context/authContextValue';
+import type { NotificationDTO } from '../../../data/notification/NotificationDTO';
+import useNotificationService from '../../../hooks/useNotificationService';
+import useWebSocket from '../../../hooks/useWebSocket';
 
-function useNotifications() {
-	const { auth } = useAuthContext();
-	const [notifications, setNotifications] = useState<NotificationDTO[]>([]);
+type NotificationState = { username: string; items: NotificationDTO[] };
 
-	const unreadCount = notifications.filter((n) => !n.isRead).length;
+export default function useNotifications() {
+  const { auth } = useAuthContext();
+  const notificationService = useNotificationService();
+  const [history, setHistory] = useState<NotificationState | null>(null);
+  const username = auth?.username;
 
-	const notificationService = useNotificationService();
+  // A lista de uma conta anterior nunca aparece durante a troca de usuário.
+  const notifications = username && history?.username === username ? history.items : [];
+  const unreadCount = notifications.filter(item => !item.isRead).length;
 
-	const fetchHistory = useCallback(async () => {
-		if (!auth) return;
-		try {
-			const data = await notificationService.getHistory();
-			setNotifications(data);
-		}
-		catch (err) {
-			console.error("Erro ao buscar notificações:", err);
-		}
-	}, [auth, notificationService]);
+  useEffect(() => {
+    if (!username) return;
+    let active = true;
 
-	useEffect(() => {
-		fetchHistory();
-	}, [fetchHistory]);
+    void notificationService.getHistory()
+      .then(items => {
+        if (active) setHistory({ username, items });
+      })
+      .catch(error => {
+        if (active) console.error('Erro ao buscar notificações:', error);
+      });
 
-	const handleNewMessage = useCallback((body: string) => {
-		try {
-			const notification: NotificationDTO = JSON.parse(body);
-			setNotifications((prev) => {
-				const exists = prev.some((n) => n.id === notification.id);
-				if (exists) return prev;
-				return [notification, ...prev];
-			});
-		}
-		catch (err) {
-			console.error("Erro ao parsear notificação:", body);
-		}
-	}, [notificationService]);
+    return () => { active = false; };
+  }, [username, notificationService]);
 
-	useWebSocket(handleNewMessage);
+  const handleNewMessage = useCallback((body: string) => {
+    if (!username) return;
+    try {
+      const notification: NotificationDTO = JSON.parse(body);
+      setHistory(previous => {
+        const items = previous?.username === username ? previous.items : [];
+        if (items.some(item => item.id === notification.id)) return previous;
+        return { username, items: [notification, ...items] };
+      });
+    } catch {
+      console.error('Erro ao interpretar notificação');
+    }
+  }, [username]);
 
-	const markAsRead = useCallback(async (id: number) => {
-		try {
-			await notificationService.markAsRead(id);
-			setNotifications((prev) =>
-				prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
-			);
-		}
-		catch (error) {
-			console.error("Erro ao marcar como lida:", error);
-		}
-	}, [notificationService]);
+  useWebSocket(handleNewMessage);
 
-	const markAllAsRead = useCallback(async () => {
-		try {
-			await notificationService.markAllAsRead();
-			setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-		}
-		catch (error) {
-			console.error("Erro ao marcar todas como lidas:", error);
-		}
-	}, [notificationService]);
+  const markAsRead = useCallback(async (id: number) => {
+    try {
+      await notificationService.markAsRead(id);
+      setHistory(previous => previous && previous.username === username
+        ? { username, items: previous.items.map(item => item.id === id ? { ...item, isRead: true } : item) }
+        : previous);
+    } catch (error) {
+      console.error('Erro ao marcar como lida:', error);
+    }
+  }, [notificationService, username]);
 
-	return {
-		notifications,
-		unreadCount,
-		markAsRead,
-		markAllAsRead,
-	};
+  const markAllAsRead = useCallback(async () => {
+    try {
+      await notificationService.markAllAsRead();
+      setHistory(previous => previous && previous.username === username
+        ? { username, items: previous.items.map(item => ({ ...item, isRead: true })) }
+        : previous);
+    } catch (error) {
+      console.error('Erro ao marcar todas como lidas:', error);
+    }
+  }, [notificationService, username]);
+
+  return { notifications, unreadCount, markAsRead, markAllAsRead };
 }
-
-export default useNotifications;

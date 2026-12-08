@@ -1,69 +1,37 @@
 import { Client } from '@stomp/stompjs';
 import SockJs from 'sockjs-client';
-import { useCallback, useEffect, useRef } from "react";
-import { useAuthContext } from "../context/authContextValue";
+import { useEffect } from 'react';
+import { useAuthContext } from '../context/authContextValue';
 import { apiBaseUrl } from '../services/apiBaseUrl';
 
 type MessageHandler = (body: string) => void;
 
-function useWebSocket(onMessage: MessageHandler) {
-	const { auth, hasRole } = useAuthContext();
-	const clientRef = useRef<Client | null>(null);
+export default function useWebSocket(onMessage: MessageHandler): void {
+  const { auth } = useAuthContext();
 
-	const connect = useCallback(() => {
-		if (!auth) return;
+  useEffect(() => {
+    if (!auth) return;
 
-		const client = new Client({
-			webSocketFactory: () => new SockJs(`${apiBaseUrl}/ws`),
+    const client = new Client({
+      webSocketFactory: () => new SockJs(`${apiBaseUrl}/ws`),
+      reconnectDelay: 5000,
+      onConnect: () => {
+        client.subscribe('/user/queue/notifications', message => onMessage(message.body));
 
-			reconnectDelay: 5000,
+        if (auth.roles.includes('ROLE_COORDINATOR')) {
+          client.subscribe('/topic/coordinator', message => onMessage(message.body));
+        }
 
-			onConnect: () => {
-				client.subscribe('/user/queue/notifications', (message) => {
-					onMessage(message.body);
-				});
+        if (auth.roles.includes('ROLE_ADMIN')) {
+          client.subscribe('/topic/admin', message => onMessage(message.body));
+        }
+      },
+      onStompError: frame => {
+        console.error('Erro STOMP:', frame.headers.message);
+      }
+    });
 
-				if (hasRole('ROLE_COORDINATOR')) {
-					client.subscribe('/topic/coordinator', (message) => {
-						onMessage(message.body);
-					});
-				}
-
-				if (hasRole('ROLE_ADMIN')) {
-					client.subscribe('/topic/admin', (message) => {
-						onMessage(message.body);
-					});
-				}
-			},
-
-			// onDisconnect: () => {
-			// 	console.log('WebSocket desconectado');
-			// },
-
-			// onWebSocketClose: (event) => {
-			// 	console.log("🔌 Socket fechado", event);
-			// },
-
-			// onWebSocketError: (event) => {
-			// 	console.log("🚨 Erro no socket", event);
-			// },
-
-			onStompError: (frame) => {
-				console.log('Erro STOMP: ', frame.headers['message']);
-			}
-		});
-
-		client.activate();
-		clientRef.current = client;
-	}, [auth, hasRole]);
-
-	useEffect(() => {
-		connect();
-
-		return () => {
-			clientRef.current?.deactivate();
-		};
-	}, [connect]);
+    client.activate();
+    return () => { void client.deactivate(); };
+  }, [auth, onMessage]);
 }
-
-export default useWebSocket;
