@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useAuthContext } from "../context/AuthContext";
+import { useAuthContext } from "../context/authContextValue";
 import useCatechistService from "./useCatechistService";
 
 export default function useAuthenticatedCatechist() {

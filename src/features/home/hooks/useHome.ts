@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { useAuthContext } from "../../../context/AuthContext";
+import { useAuthContext } from "../../../context/authContextValue";
 import type { CommunityOrParish } from "../../../enums/CommunityOrParish";
 import useMassService from "../../../hooks/useMassService";
 import { UtilsDate } from "../../../utils/UtilsDate";

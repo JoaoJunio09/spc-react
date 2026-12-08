@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import ErrorMessage from '../../../components/feedback/ErrorMessage';
 import StatusBanner from '../../../components/feedback/StatusBanner';
 import WarningMessage from '../../../components/feedback/WarningMessage';
-import { useAuthContext } from '../../../context/AuthContext';
+import { useAuthContext } from '../../../context/authContextValue';
 import { useStatusBannerContext } from '../../../context/StatusBannerContext';
 import usePendingPresences from '../../offline/hooks/usePendingPresences';
 import useCalendaryModal from '../hooks/useCalendaryModal';

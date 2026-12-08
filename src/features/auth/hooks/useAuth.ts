@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { useAuthContext } from "../../../context/AuthContext";
+import { useAuthContext } from "../../../context/authContextValue";
 import type { AccountCredentials } from "../../../data/auth/AccountCredentials";
 import type { CatechistCredentials } from "../../../data/auth/CatechistCredentials";
 import type { CatechistResponse } from "../../../data/catechist/CatechistResponse";
@@ -84,6 +84,8 @@ function useAuth({ loadCatechistOptions = false } = {}) {
 			toast.dismiss();
 		}
 		catch (err) {
+			if (axios.isCancel(err)) return;
+
 			if (err instanceof AuthenticationError) {
 				setError(err.message);
 			} else if (err instanceof InternalServerError) {
@@ -146,7 +148,7 @@ function useAuth({ loadCatechistOptions = false } = {}) {
 
 		let active = true;
 		void catechistService.getAll({}).then((data) => {
-			if (active) setCatechists(data);
+			if (active) setCatechists(data.filter(catechist => catechist.userName !== null));
 		}).catch((err) => {
 			if (axios.isCancel(err)) return;
 			if (active) setError('Não foi possível carregar a lista de catequistas.');

@@ -11,7 +11,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import { useState } from 'react';
-import { useAuthContext } from '../../../context/AuthContext';
+import { useAuthContext } from '../../../context/authContextValue';
 import './settings.css';
 
 type TextSize = 'comfortable' | 'large' | 'extra-large';

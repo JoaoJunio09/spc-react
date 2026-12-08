@@ -1,6 +1,6 @@
 import Footer from "../../components/layout/footer";
 import Header from "../../components/layout/header";
-import { useAuthContext } from "../../context/AuthContext";
+import { useAuthContext } from "../../context/authContextValue";
 import Catechumens from "../../features/catechumens/components/Catechumens";
 
 function CatechumensPage() {

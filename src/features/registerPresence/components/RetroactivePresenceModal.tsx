@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import InfoDialog from "../../../components/feedback/InfoDialog";
-import { useAuthContext } from "../../../context/AuthContext";
+import { useAuthContext } from "../../../context/authContextValue";
 import ConflictInTheDatabaseException from "../../../exceptions/database/ConflicInTheDatabaseException";
 import type { CatechumenResponse } from "../../../data/catechumen/CatechumenResponse";
 import type { PresenceRequest } from "../../../data/presence/PresenceRequest";

@@ -1,5 +1,5 @@
 import { Navigate } from "react-router-dom";
-import { useAuthContext } from "../../context/AuthContext";
+import { useAuthContext } from "../../context/authContextValue";
 import Login from "../../features/auth/components/Login";
 
 function LoginPage() {

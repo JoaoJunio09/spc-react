@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useAuthContext } from "../../../context/AuthContext";
+import { useAuthContext } from "../../../context/authContextValue";
 import type { NotificationDTO } from "../../../data/notification/NotificationDTO";
 import useNotificationService from "../../../hooks/useNotificationService";
 import useWebSocket from "../../../hooks/useWebSocket";

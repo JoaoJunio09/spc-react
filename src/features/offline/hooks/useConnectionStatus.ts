@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
+import { apiBaseUrl } from '../../../services/apiBaseUrl';
+
+const healthUrl = `${apiBaseUrl}/api/health`;
 
 export default function useConnectionStatus() {
-
-	const URL = `${import.meta.env.VITE_API_URL_DEV}/api/health`;
-
 	const [status, setStatus] = useState<'online' | 'unstable' | 'offline'>('online');
 
 	useEffect(() => {
@@ -16,7 +16,7 @@ export default function useConnectionStatus() {
 			const start = performance.now();
 
 			try {
-				const response = await fetch(URL, {
+				const response = await fetch(healthUrl, {
 					method: 'HEAD',
 					cache: 'no-store',
 					signal:	AbortSignal.timeout(4000)
@@ -46,11 +46,11 @@ export default function useConnectionStatus() {
 		window.addEventListener('online', verify);
 
 		return () => {
-      clearTimeout(intervalId);
-      window.removeEventListener("offline", () => setStatus("offline"));
+      clearInterval(intervalId);
+      window.removeEventListener('offline', handleOffline);
       window.removeEventListener("online", verify);
     };
-	}, [URL]);
+	}, []);
 
 	return status;
 }

@@ -1,7 +1,8 @@
 import { Client } from '@stomp/stompjs';
 import SockJs from 'sockjs-client';
 import { useCallback, useEffect, useRef } from "react";
-import { useAuthContext } from "../context/AuthContext";
+import { useAuthContext } from "../context/authContextValue";
+import { apiBaseUrl } from '../services/apiBaseUrl';
 
 type MessageHandler = (body: string) => void;
 
@@ -13,7 +14,7 @@ function useWebSocket(onMessage: MessageHandler) {
 		if (!auth) return;
 
 		const client = new Client({
-			webSocketFactory: () => new SockJs(`${import.meta.env.VITE_API_URL_PROD}/ws`),
+			webSocketFactory: () => new SockJs(`${apiBaseUrl}/ws`),
 
 			reconnectDelay: 5000,
 

@@ -15,20 +15,24 @@ class AuthService {
 	}
 
 	public async logout(): Promise<void> {
-		await api.post(`${this.BASE_URL}/logout`);
+		await api.post(`${this.BASE_URL}/logout`, undefined, {
+			_authCookiesLockHeld: true
+		});
 	}
 
 	public async signIn(credentials: AccountCredentials) {
 		const URL = `${this.BASE_URL}/sign`;
 		try {
-			const response = await api.post<AuthenticatedUser>(URL, credentials);
+			const response = await api.post<AuthenticatedUser>(URL, credentials, {
+				_authCookiesLockHeld: true
+			});
 			return response.data;
 		}
-		catch (err: any) {
+		catch (err: unknown) {
 			if (axios.isAxiosError(err)) {
 				const status = err.response?.status;
 			
-				if (err?.response?.status === 401) {
+				if (status === 401) {
 					throw new AuthenticationError('Não foi possível autenticar com os dados informados');
 				}
 
@@ -44,14 +48,16 @@ class AuthService {
 	public async byCatechist(credentials: CatechistCredentials) {
 		const URL = `${this.BASE_URL}/catechist`;
 		try {
-			const response = await api.post<AuthenticatedUser>(URL, credentials);
+			const response = await api.post<AuthenticatedUser>(URL, credentials, {
+				_authCookiesLockHeld: true
+			});
 			return response.data;
 		}
-		catch (err: any) {
+		catch (err: unknown) {
 			if (axios.isAxiosError(err)) {
 				const status = err.response?.status;
 			
-				if (err?.response?.status === 401) {
+				if (status === 401) {
 					throw new AuthenticationError('Não foi possível autenticar com os dados informados');
 				}
 

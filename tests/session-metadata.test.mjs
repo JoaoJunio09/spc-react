@@ -28,7 +28,7 @@ function profileHook(auth, queryResult = {}, profiles = []) {
   let requestedUsername;
   const hook = loadHook('src/hooks/useAuthenticatedCatechist.ts', {
     '@tanstack/react-query': { useQuery(config) { options = config; return queryResult; } },
-    '../context/AuthContext': { useAuthContext: () => auth },
+    '../context/authContextValue': { useAuthContext: () => auth },
     './useCatechistService': () => ({ getAll: async ({ username }) => {
       requestedUsername = username;
       return profiles;

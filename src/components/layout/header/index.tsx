@@ -2,7 +2,7 @@ import { Bell, BellRing, LogOut, Menu, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import logoImg from '../../../assets/brasao_paroquia.png';
-import { useAuthContext } from '../../../context/AuthContext';
+import { useAuthContext } from '../../../context/authContextValue';
 import type { CommunityOrParish } from '../../../enums/CommunityOrParish';
 import NotificationDrawer from '../../../features/notifications/components/NotificationDrawer';
 import useNotifications from '../../../features/notifications/hooks/useNotifications';

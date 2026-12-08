@@ -3,7 +3,7 @@ import type { StepOfCatechistResponse } from "../step/StepOfCatechistResponse";
 
 export interface CatechistResponse {
 	id: number,
-	userName: string,
+	userName: string | null,
 	firstName: string,
 	lastName: string,
 	communityOrParish: CommunityOrParish,

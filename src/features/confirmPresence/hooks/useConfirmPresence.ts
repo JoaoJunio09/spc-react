@@ -8,7 +8,7 @@ import usePresenceService from "../../../hooks/usePresenceService";
 import useAuthenticatedCatechist from "../../../hooks/useAuthenticatedCatechist";
 import type { InfoDialogState } from "../../../types/InfoDialogState";
 import { useStatusBannerContext } from "../../../context/StatusBannerContext";
-import { useAuthContext } from "../../../context/AuthContext";
+import { useAuthContext } from "../../../context/authContextValue";
 import { findVaultByCatechistId, removePendingAttendances } from "../../../services/IndexedDb";
 
 function useConfirmPresense() {

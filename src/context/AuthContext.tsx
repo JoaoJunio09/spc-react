@@ -1,39 +1,22 @@
 import axios from "axios";
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import type { AccountCredentials } from "../data/auth/AccountCredentials";
 import type { AuthenticatedUser } from "../data/auth/AuthenticatedUser";
 import type { CatechistCredentials } from "../data/auth/CatechistCredentials";
 import AuthService from "../services/AuthService";
-import { useReactToPrint } from "react-to-print";
-
-type AuthContextType = {
-	auth: AuthenticatedUser | null;
-
-	loadingAuth: boolean;
-
-	authError: string | null;
-
-	username: string | null;
-
-	fullName: string | null;
-
-	isAuthenticated: boolean;
-
-	signIn(
-		credentials: AccountCredentials
-	): Promise<void>;
-
-	signInCatechist(
-		credentials: CatechistCredentials
-	): Promise<AuthenticatedUser>;
-
-	logout(): Promise<void>;
-
-	hasRole(role: string): boolean;
-}
-
-const AuthContext = createContext<AuthContextType | null>(null);
+import { advanceAuthVersion, getAuthVersion } from "../services/authVersion";
+import {
+	advanceCookieRevision,
+	advanceIdentifyRevision,
+	getIdentifyRevision,
+	IDENTIFY_REVISION_KEY,
+	isCurrentSessionExpiredNotice,
+	SESSION_EXPIRED_KEY,
+	withAuthCookiesLock
+} from "../services/authCookieLock";
+import { useQueryClient } from "@tanstack/react-query";
+import { AuthContext } from './authContextValue';
 
 type AuthProviderProps = {
 	children: ReactNode
@@ -43,39 +26,47 @@ export function AuthProvider({ children }: AuthProviderProps) {
 	const [auth, setAuth] = useState<AuthenticatedUser | null>(null);
 	const [loadingAuth, setLoadingAuth] = useState(true);
 	const [authError, setAuthError] = useState<string | null>(null);
-	
-	const authVersion = useRef(0);
-	
+
 	const username = auth?.username ?? null;
 	const fullName = auth?.fullName ?? null;
 
 	const authService = useMemo(() => new AuthService(), []);
+	const queryClient = useQueryClient();
 
 	const navigate = useNavigate();
 
 	async function authenticate(
 		performLogin: () => Promise<unknown>
 	): Promise<AuthenticatedUser> {
-		const version = ++authVersion.current;
+		const version = advanceAuthVersion();
 
 		setAuthError(null);
 
 		function assertCurrent() {
-			if (version != authVersion.current) {
+			if (version !== getAuthVersion()) {
 				throw new axios.CanceledError('Operação de autenticação substituída');
 			}
 		}
 
 		try {
-			await performLogin();
+			await withAuthCookiesLock(version, async () => {
+				// O bloqueio cobre a requisição e sua resposta com Set-Cookie
+				await performLogin();
+
+				// Avisa às outras abas que os cookies mudaram
+				advanceCookieRevision();
+				advanceIdentifyRevision();
+			});
+
 			assertCurrent();
+			queryClient.clear();
 
 			const user = await authService.me();
 			assertCurrent();
 
-			setAuth(null);
+			setAuth(user);
 			setAuthError(null);
-			navigate('/');
+			navigate('/inicio');
 
 			return user;
 		}
@@ -84,7 +75,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 			throw err;
 		}
 		finally {
-			if (version == authVersion.current) {
+			if (version === getAuthVersion()) {
 				setLoadingAuth(false);
 			}
 		}
@@ -97,20 +88,25 @@ export function AuthProvider({ children }: AuthProviderProps) {
 	async function signInCatechist(credentials: CatechistCredentials) {
 		return await authenticate(() => authService.byCatechist(credentials));
 	}
-	
-	async function logout() {
 
-		const version = ++authVersion.current;
+	async function logout() {
+		const version = advanceAuthVersion();
 
 		function assertCurrent() {
-			if (version !== authVersion.current) {
+			if (version !== getAuthVersion()) {
 				throw new axios.CanceledError('Operação de logout substituída');
 			}
 		}
 
 		try {
-			await authService.logout();
+			await withAuthCookiesLock(version, async () => {
+				await authService.logout();
+				advanceCookieRevision();
+				advanceIdentifyRevision();
+			});
+
 			assertCurrent();
+			queryClient.clear();
 
 			sessionStorage.removeItem('authenticatedUser');
 			sessionStorage.removeItem('communityOrParish');
@@ -125,7 +121,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 			throw err;
 		}
 		finally {
-			if (version === authVersion.current) {
+			if (version === getAuthVersion()) {
 				setLoadingAuth(false);
 			}
 		}
@@ -140,10 +136,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
 	useEffect(() => {
     let active = true;
-		const version = authVersion.current;
+		const version = getAuthVersion();
 
 		function isCurrent() {
-			return active && version === authVersion.current;
+			return active && version === getAuthVersion();
 		}
 
     async function loadAuthenticatedUser() {
@@ -181,14 +177,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return () => {
 			active = false;
 			window.clearTimeout(timeoutId);
-			authVersion.current += 1;
     };
 	}, [authService]);
 
 	useEffect(() => {
 		function handleSessionExpired() {
-			authVersion.current += 1;
-
+			advanceAuthVersion();
+			queryClient.clear();
 			setAuth(null);
 			setAuthError(null);
 			setLoadingAuth(false);
@@ -215,7 +210,71 @@ export function AuthProvider({ children }: AuthProviderProps) {
 				handleSessionExpired
 			);
 		};
-	}, [auth, navigate]);
+	}, [auth, navigate, queryClient]);
+
+	useEffect(() => {
+		function handleIdentifyChange(event: StorageEvent) {
+			// O evento storage ocorre nas outras abas, não na que gravou.
+			if (event.key === SESSION_EXPIRED_KEY) {
+				if (isCurrentSessionExpiredNotice(event.newValue)) {
+					window.dispatchEvent(new Event('auth:session-expired'));
+				}
+				return;
+			}
+
+			if (event.key !== IDENTIFY_REVISION_KEY) return;
+
+			const version = advanceAuthVersion();
+			const identifyRevision = getIdentifyRevision();
+
+			// Remove imediatamente a identidade antiga da interface.
+			setAuth(null);
+			setAuthError(null);
+			setLoadingAuth(true);
+
+			// Limpa dados de API em memória; não apaga o IndexedDB offline;
+			queryClient.clear();
+
+			void authService.me()
+				.then(user => {
+					if (
+						version !== getAuthVersion() ||
+						identifyRevision !== getIdentifyRevision()
+					) return;
+
+					setAuth(user);
+					setAuthError(null);
+				})
+				.catch(err => {
+					if (
+						version !== getAuthVersion() ||
+						identifyRevision !== getIdentifyRevision()
+					) return;
+
+					if (axios.isAxiosError(err) && err.response?.status === 401) {
+						setAuth(null);
+						setAuthError(null);
+					}
+					else {
+						setAuthError('Não foi possível verificar sua autenticação');
+					}
+				})
+				.finally(() => {
+					if (
+						version === getAuthVersion() &&
+						identifyRevision === getIdentifyRevision()
+					) {
+						setLoadingAuth(false);
+					}
+				});
+		}
+
+		window.addEventListener('storage', handleIdentifyChange);
+
+		return () => {
+			window.removeEventListener('storage', handleIdentifyChange);
+		}
+	}, [authService, queryClient]);
 
 	return (
 		<AuthContext
@@ -235,14 +294,4 @@ export function AuthProvider({ children }: AuthProviderProps) {
 			{children}
 		</AuthContext>
 	)
-}
-
-export function useAuthContext() {
-	const context = useContext(AuthContext);
-
-	if (!context) {
-		throw new Error("useAuthContext deve ser usado dentro de AuthProvider");
-	}
-
-	return context;
 }
