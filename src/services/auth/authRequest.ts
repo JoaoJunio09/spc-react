@@ -1,6 +1,6 @@
 import axios, { type AxiosInstance } from 'axios';
 import { getCookieRevision, getIdentifyRevision, withAuthCookiesLock } from './authCookieLock';
-import { ensureCsrfCookie } from './authCsrf';
+import { ensureCsrfCookie, readCsrfToken } from './authCsrf';
 import { assertCurrentIdentity } from './authRequestConfig';
 import { getAuthVersion } from './authVersion';
 
@@ -33,6 +33,9 @@ export function installAuthRequestHandling(api: AxiosInstance, authTransport: Ax
       assertCurrentIdentity(version, identifyRevision);
       await ensureCsrfCookie(version, authTransport);
       assertCurrentIdentity(version, identifyRevision);
+      const csrf = readCsrfToken();
+      if (!csrf) throw new Error('Token CSRF indisponível.');
+      config.headers.set('X-XSRF-TOKEN', csrf);
       return originalAdapter(config);
     };
 

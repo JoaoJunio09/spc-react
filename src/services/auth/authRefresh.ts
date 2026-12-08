@@ -1,6 +1,6 @@
 import { type AxiosInstance } from 'axios';
 import { advanceCookieRevision, getCookieRevision, withAuthCookiesLock } from './authCookieLock';
-import { ensureCsrfCookie } from './authCsrf';
+import { ensureCsrfCookie, readCsrfToken } from './authCsrf';
 import { assertCurrentIdentity } from './authRequestConfig';
 
 type PendingRefresh = {
@@ -38,7 +38,11 @@ export function refreshTokens(
 
       await ensureCsrfCookie(version, transport);
       assertCurrentIdentity(version, identifyRevision);
-      await transport.post('/auth/refresh');
+      const csrf = readCsrfToken();
+      if (!csrf) throw new Error('Token CSRF indisponível.');
+      await transport.post('/auth/refresh', undefined, {
+        headers: { 'X-XSRF-TOKEN': csrf }
+      });
       advanceCookieRevision();
     })
   };

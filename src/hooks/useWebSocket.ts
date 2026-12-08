@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { useAuthContext } from '../context/authContextValue';
 import { apiBaseUrl } from '../services/apiBaseUrl';
 import api from '../services/api';
-import { ensureCsrfCookie, readCsrfCookie } from '../services/auth/authCsrf';
+import { ensureCsrfCookie, readCsrfToken } from '../services/auth/authCsrf';
 import { getIdentifyRevision, withAuthCookiesLock } from '../services/auth/authCookieLock';
 import { getAuthVersion } from '../services/auth/authVersion';
 
@@ -35,7 +35,7 @@ export default function useWebSocket(onMessage: MessageHandler): void {
             throw new Error('A autenticação mudou durante a conexão do WebSocket.');
           }
 
-          const token = readCsrfCookie();
+          const token = readCsrfToken();
 
           if (!token) throw new Error('Não foi possível preparar a proteção CSRF do WebSocket.');
 

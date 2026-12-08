@@ -1,5 +1,5 @@
 import { type AxiosInstance } from 'axios';
-import { getIdentifyRevision } from './authCookieLock';
+import { getCookieRevision, getIdentifyRevision } from './authCookieLock';
 import { assertCurrentIdentity } from './authRequestConfig';
 
 type PendingCsrf = {
@@ -9,6 +9,7 @@ type PendingCsrf = {
 };
 
 let csrfRequest: PendingCsrf | null = null;
+let csrfFromResponse: { token: string; cookieRevision: string } | null = null;
 
 export function readCsrfCookie(): string | null {
   for (const cookie of document.cookie.split(';')) {
@@ -20,8 +21,15 @@ export function readCsrfCookie(): string | null {
   return null;
 }
 
-export function hasCsrfCookie(): boolean {
-  return readCsrfCookie() !== null;
+export function readCsrfToken(): string | null {
+  // Se app e API compartilharem o domínio do cookie, o valor fica legível aqui.
+  const cookie = readCsrfCookie();
+  if (cookie) return cookie;
+
+  // Em domínios separados, o React só pode ler a resposta de /auth/csrf.
+  return csrfFromResponse?.cookieRevision === getCookieRevision()
+    ? csrfFromResponse.token
+    : null;
 }
 
 export async function ensureCsrfCookie(
@@ -30,7 +38,7 @@ export async function ensureCsrfCookie(
 ): Promise<void> {
   const identifyRevision = getIdentifyRevision();
   assertCurrentIdentity(version, identifyRevision);
-  if (hasCsrfCookie()) return;
+  if (readCsrfToken()) return;
 
   if (
     !csrfRequest ||
@@ -40,9 +48,14 @@ export async function ensureCsrfCookie(
     const pending: PendingCsrf = {
       version,
       identifyRevision,
-      promise: transport.get('/auth/csrf').then(() => {
+      promise: transport.get<{ token: string }>('/auth/csrf').then(response => {
         assertCurrentIdentity(version, identifyRevision);
-        if (!hasCsrfCookie()) {
+        const token = response.data?.token;
+        if (typeof token !== 'string' || !token) {
+          throw new Error('O servidor não retornou um token CSRF válido.');
+        }
+        csrfFromResponse = { token, cookieRevision: getCookieRevision() };
+        if (!readCsrfToken()) {
           throw new Error('Não foi possível preparar a proteção CSRF. Tente novamente.');
         }
       })
