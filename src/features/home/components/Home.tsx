@@ -286,7 +286,7 @@ function Home() {
         )}
 
         {error && (
-          <ErrorMessage title='Erro ao sincronizar presenças pendentes' message={error} />
+          <ErrorMessage title='Erro ao carregar' message={error} />
         )}
 
         {presencesRegistered && (

@@ -26,7 +26,7 @@ function ConnectionStatusMonitor() {
 	useEffect(() => {
 		const timeout = setTimeout(() => {
 			setDelayedStatus(status);
-		}, 2000);
+		}, 4000);
 
 		return () => clearTimeout(timeout);
 	}, [status]);

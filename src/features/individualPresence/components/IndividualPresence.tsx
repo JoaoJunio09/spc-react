@@ -8,10 +8,10 @@ import { useReactToPrint } from 'react-to-print';
 import TopProgressBar from '../../../components/feedback/TopProgressBar';
 import useInvidualPresence from '../hooks/useInvidualPresence';
 import CatechumenCard from './CatechumenCard';
-import ReportTemplate from './ReportTemplate';
-import TimeLine from './Timeline';
 import CatechumenNotFound from './CatechumenNotFound';
 import IndividualPresenceSkeleton from './IndividualPresenceSkeleton';
+import ReportTemplate from './ReportTemplate';
+import TimeLine from './Timeline';
 
 export interface AttendanceRecord {
   id: number;
@@ -177,6 +177,7 @@ function IndividualPresence() {
     activeFilter,
     history,
     filteredHistory,
+    error,
     loading
   } = useInvidualPresence();
 
@@ -201,6 +202,7 @@ function IndividualPresence() {
           </>
         ) : !catechumen ? (
           <CatechumenNotFound
+            message={error}
             onRetry={onRetry}
             retrying={retrying}
           />

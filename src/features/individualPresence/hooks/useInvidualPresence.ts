@@ -7,6 +7,7 @@ import useCatechumenService from "../../../hooks/useCatechumenService";
 import useMassService from "../../../hooks/useMassService";
 import usePresenceService from "../../../hooks/usePresenceService";
 import type { PresenceResponse } from "../../../data/presence/PresenceResponse";
+import { getErrorMessage } from "../../../utils/getMessageError";
 
 export interface History {
 	catechumen: CatechumenResponse | null,
@@ -99,6 +100,8 @@ function useInvidualPresence() {
 		queryMasses.refetch();
 	}, [queryCatechumen.refetch, queryPresences.refetch, queryMasses.refetch]);
 
+	const queryError = queryCatechumen.error ?? queryPresences.error ?? queryMasses.error;
+
 	return {
 		presences: queryPresences.data ?? [],
 		masses: queryMasses.data ?? [],
@@ -109,6 +112,7 @@ function useInvidualPresence() {
 		activeFilter,
 		history,
 		filteredHistory,
+		error: queryError ? getErrorMessage(queryError) : null,
 		loading: queryPresences.isLoading || queryMasses.isLoading || queryCatechumen.isLoading
 	}
 }

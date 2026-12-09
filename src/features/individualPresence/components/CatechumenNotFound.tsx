@@ -2,11 +2,15 @@ import { ArrowLeft, RotateCw, UserX } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 type CatechumenNotFoundProps = {
+  title?: string;
+  message?: string;
   onRetry: () => void;
   retrying?: boolean;
 };
 
 export default function CatechumenNotFound({
+  title,
+  message,
 	onRetry,
 	retrying = false
 }: CatechumenNotFoundProps) {
@@ -18,11 +22,10 @@ export default function CatechumenNotFound({
         </div>
 
         <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
-          Catequizando não encontrado
+          {title ?? 'Catequizando não encontrado'}
         </h2>
         <p className="mt-2 text-sm text-slate-500 font-medium leading-relaxed">
-          Não foi possível carregar os dados deste catequizando. Ele pode ter sido removido
-          ou houve uma falha na conexão.
+          {message ?? 'Não foi possível carregar os dados deste catequizando. Ele pode ter sido removido ou houve uma falha na conexão.'}
         </p>
 
         <div className="mt-6 flex flex-col-reverse sm:flex-row gap-3 justify-center">
