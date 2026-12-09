@@ -1,6 +1,6 @@
 import Footer from "../../components/layout/footer";
 import Header from "../../components/layout/header";
-import IndividualPresence from "../../features/individualPresence/components/InvidualPresence";
+import IndividualPresence from "../../features/individualPresence/components/IndividualPresence";
 
 function IndividualPresencePage() {
 	return (

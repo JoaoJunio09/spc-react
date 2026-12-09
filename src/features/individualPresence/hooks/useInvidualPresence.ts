@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import type { CatechumenResponse } from "../../../data/catechumen/CatechumenResponse";
 import type { MassResponse } from "../../../data/mass/MassResponse";
@@ -93,10 +93,18 @@ function useInvidualPresence() {
 		setActiveFilter(filter);
 	}
 
+	const onRetry = useCallback(() => {
+		queryCatechumen.refetch();
+		queryPresences.refetch();
+		queryMasses.refetch();
+	}, [queryCatechumen.refetch, queryPresences.refetch, queryMasses.refetch]);
+
 	return {
 		presences: queryPresences.data ?? [],
 		masses: queryMasses.data ?? [],
 		catechumen: queryCatechumen.data ?? null,
+		onRetry,
+		retrying: queryCatechumen.isFetching || queryPresences.isFetching || queryMasses.isFetching,
 		filter,
 		activeFilter,
 		history,

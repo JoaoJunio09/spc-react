@@ -10,6 +10,8 @@ import useInvidualPresence from '../hooks/useInvidualPresence';
 import CatechumenCard from './CatechumenCard';
 import ReportTemplate from './ReportTemplate';
 import TimeLine from './Timeline';
+import CatechumenNotFound from './CatechumenNotFound';
+import IndividualPresenceSkeleton from './IndividualPresenceSkeleton';
 
 export interface AttendanceRecord {
   id: number;
@@ -169,6 +171,8 @@ function IndividualPresence() {
     presences,
     masses,
     catechumen,
+    onRetry,
+    retrying,
     filter,
     activeFilter,
     history,
@@ -190,23 +194,31 @@ function IndividualPresence() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 font-sans antialiased text-left pb-16">
      	<main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {loading && (
-          <TopProgressBar />
-        )}
-
-        <Apresentation onGenerateReport={handlePrint} isReportReady={isReportReady} />
-
-        {catechumen && (
-          <CatechumenCard
-            catechumen={catechumen}
-            presences={presences.length}
-            massesOccurred={masses.length}
+        {loading ? (
+          <>
+            <TopProgressBar />
+            <IndividualPresenceSkeleton />
+          </>
+        ) : !catechumen ? (
+          <CatechumenNotFound
+            onRetry={onRetry}
+            retrying={retrying}
           />
+        ) : (
+          <section>
+            <Apresentation onGenerateReport={handlePrint} isReportReady={isReportReady} />
+
+            <CatechumenCard
+              catechumen={catechumen}
+              presences={presences.length}
+              massesOccurred={masses.length}
+            />
+
+            <Filters activeFilter={activeFilter} filter={filter} />
+
+            <TimeLine filteredHistory={filteredHistory} activeFilter={activeFilter} />
+          </section>
         )}
-
-        <Filters activeFilter={activeFilter} filter={filter} />
-
-        <TimeLine filteredHistory={filteredHistory} activeFilter={activeFilter} />
 
         <div style={{ position: 'absolute', left: '-9999px', top: 0 }}>
           {catechumen && <ReportTemplate ref={reportRef} catechumen={catechumen} history={history} />}
