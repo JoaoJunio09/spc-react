@@ -11,6 +11,9 @@ type PresenceContextType = {
 
 	pendingPresences: CatechumenResponse[];
 	setPendingPresences: React.Dispatch<React.SetStateAction<CatechumenResponse[]>>;
+	
+	presencesRegistered: boolean;
+	setPresencesRegistered: React.Dispatch<React.SetStateAction<boolean>>;
 
 	clearPresenceFlow: () => void;
 }
@@ -25,6 +28,7 @@ export function PresenceProvider({ children } : PresenceProviderProps) {
 	const [catechumensPresent, setCatechumensPresent] = useState<CatechumenResponse[]>([]);
 	const [presencesOfCatechumensSavedInDatabase, setPresencesOfCatechumensSavedInDatabase] = useState<PresenceResponse[]>([]);
 	const [pendingPresences, setPendingPresences] = useState<CatechumenResponse[]>([]);
+	const [presencesRegistered, setPresencesRegistered] = useState(false);
 
 	function clearPresenceFlow() {
 		setCatechumensPresent([]);
@@ -41,6 +45,8 @@ export function PresenceProvider({ children } : PresenceProviderProps) {
 				setPresencesOfCatechumensSavedInDatabase,
 				pendingPresences,
 				setPendingPresences,
+				presencesRegistered,
+				setPresencesRegistered,
 				clearPresenceFlow
 			}}
 		>

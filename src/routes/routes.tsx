@@ -13,7 +13,6 @@ import ConnectionStatusMonitor from "../features/offline/components/ConnectionSt
 
 import { AuthProvider } from "../context/AuthContext";
 import { PresenceProvider } from "../context/PresenceContext";
-import { StatusBannerProvider } from "../context/StatusBannerContext";
 import InternalServerErrorPage from "../pages/errors/InternalServerErrorPage";
 import NotFoundPage from "../pages/errors/NotFoundPage";
 import UnauthorizedPage from "../pages/errors/UnauthorizedPage";
@@ -28,55 +27,49 @@ import PlatformAdmin from "../features/platform/components/PlatformAdmin";
 
 function ParishRoutes() {
 	return (
-			<AuthProvider>
-				<StatusBannerProvider>
-					<PresenceProvider>
-						<ConnectionStatusMonitor />
-						<ScrollToTop />
-						<Routes>
-							<Route path="/releases" element={<ReleasesPage />} />
-							<Route path="/releases/1.0.0" element={<ReleaseV1Page />} />
-							<Route path="/releases/1.1.0" element={<ReleaseV11Page />} />
+		<AuthProvider>
+			<PresenceProvider>
+				<ConnectionStatusMonitor />
+				<ScrollToTop />
+				<Routes>
+					<Route path="/releases" element={<ReleasesPage />} />
+					<Route path="/releases/1.0.0" element={<ReleaseV1Page />} />
+					<Route path="/releases/1.1.0" element={<ReleaseV11Page />} />
 
-							<Route path="/" element={<LoginPage />} />
-							<Route path="/error" element={<InternalServerErrorPage />} />
-							<Route path="/unauthorized" element={<UnauthorizedPage />} />
-							<Route path="/notfound" element={<NotFoundPage />} />
-							
-							<Route element={<ProtectedRoute roles={['ROLE_COORDINATOR', 'ROLE_ADMIN', 'ROLE_PRIEST']} />}>
-								<Route path="/etapas-e-catequistas" element={<StepsAndCatechistsPage />} />
-								<Route path="/missas" element={<MassesPage />} />
-							</Route>
+					<Route path="/" element={<LoginPage />} />
+					<Route path="/error" element={<InternalServerErrorPage />} />
+					<Route path="/unauthorized" element={<UnauthorizedPage />} />
+					<Route path="/notfound" element={<NotFoundPage />} />
+					
+					<Route element={<ProtectedRoute roles={['ROLE_COORDINATOR', 'ROLE_ADMIN', 'ROLE_PRIEST']} />}>
+						<Route path="/etapas-e-catequistas" element={<StepsAndCatechistsPage />} />
+						<Route path="/missas" element={<MassesPage />} />
+					</Route>
 
-							<Route path="/offline" element={<OfflinePresencePage />} />
-							<Route path="/offline/registrar-presencas" element={<OfflinePresencePage registration />} />
+					<Route path="/offline" element={<OfflinePresencePage />} />
+					<Route path="/offline/registrar-presencas" element={<OfflinePresencePage registration />} />
 
-							<Route element={<ProtectedRoute roles={['ROLE_CATECHIST', 'ROLE_COORDINATOR', 'ROLE_ADMIN', 'ROLE_PRIEST']} />}>
-								<Route path="/inicio" element={<HomePage />} />
-								<Route path="/catequizandos" element={<CatechumensPage />} />
-								<Route path="/presencas/registrar/:massId" element={<RegisterPresencePage />} />
-								<Route path="/presencas/confirmar" element={<ConfirmPresencePage />} />
-								<Route path="/presencas/confirmar/:massId" element={<ConfirmPresencePage />} />
-								<Route path="/presencas" element={<PresencesPage />} />
-								<Route path="/presencas/catequizando/:catechumenId" element={<IndividualPresencePage />} />
-								<Route path="/configuracoes" element={<SettingsPage />} />
-							</Route>
+					<Route element={<ProtectedRoute roles={['ROLE_CATECHIST', 'ROLE_COORDINATOR', 'ROLE_ADMIN', 'ROLE_PRIEST']} />}>
+						<Route path="/inicio" element={<HomePage />} />
+						<Route path="/catequizandos" element={<CatechumensPage />} />
+						<Route path="/presencas/registrar/:massId" element={<RegisterPresencePage />} />
+						<Route path="/presencas/confirmar" element={<ConfirmPresencePage />} />
+						<Route path="/presencas/confirmar/:massId" element={<ConfirmPresencePage />} />
+						<Route path="/presencas" element={<PresencesPage />} />
+						<Route path="/presencas/catequizando/:catechumenId" element={<IndividualPresencePage />} />
+						<Route path="/configuracoes" element={<SettingsPage />} />
+					</Route>
 
-							<Route path="*" element={<NotFoundPage />} />
-						</Routes>
-					</PresenceProvider>
-				</StatusBannerProvider>
-			</AuthProvider>
+					<Route path="*" element={<NotFoundPage />} />
+				</Routes>
+			</PresenceProvider>
+		</AuthProvider>
 	)
 }
 
-// The visual preview is independent from the live application's providers.
-// Opening /admin performs no authentication or application API requests.
-function RoutesApp() {
-    return <BrowserRouter><Routes>
-        <Route path="/admin/*" element={<PlatformAdmin />} />
-        <Route path="*" element={<ParishRoutes />} />
-    </Routes></BrowserRouter>;
+export default function RoutesApp() {
+	return <BrowserRouter><Routes>
+		<Route path="/admin/*" element={<PlatformAdmin />} />
+		<Route path="*" element={<ParishRoutes />} />
+	</Routes></BrowserRouter>;
 }
-
-export default RoutesApp;

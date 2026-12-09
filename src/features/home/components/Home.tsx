@@ -6,10 +6,9 @@ import {
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ErrorMessage from '../../../components/feedback/ErrorMessage';
-import StatusBanner from '../../../components/feedback/StatusBanner';
+import SuccessMessage from '../../../components/feedback/SuccessMessage';
 import WarningMessage from '../../../components/feedback/WarningMessage';
 import { useAuthContext } from '../../../context/authContextValue';
-import { useStatusBannerContext } from '../../../context/StatusBannerContext';
 import usePendingPresences from '../../offline/hooks/usePendingPresences';
 import useCalendaryModal from '../hooks/useCalendaryModal';
 import useHome, { type Indicators } from '../hooks/useHome';
@@ -20,6 +19,7 @@ import CalendaryModal from './CalendaryModal';
 import EventDetails from './EventDetails';
 import HomeSkeleton from './HomeSkeleton';
 import WeekOfCalendar from './WeekOfCalendar';
+import { usePresenceContext } from '../../../context/PresenceContext';
 
 type BannerWelcomeProps = {
   name: string | undefined,
@@ -194,13 +194,8 @@ function Home() {
   const { events, loadEvent, loading } = useLoadEvent({ masses: masses });
   const { isOpen, setIsOpen }	= useCalendaryModal();
   const { fullName } = useAuthContext();
+  const { presencesRegistered, setPresencesRegistered } = usePresenceContext();
   const navigate = useNavigate();
-
-  const { 
-    openStatusBanner,
-    message,
-    variant
-  } = useStatusBannerContext();
 
   function handleSelectDate(date: string) {
 		setSelectedDate(date);
@@ -233,6 +228,16 @@ function Home() {
       navigate('/presencas/confirmar?pendente=true');
     }
   }, [unlocked, otherVaultsWithPending.length, loadingByPendingPresences, navigate]);
+
+  useEffect(() => {
+    if (!presencesRegistered) return;
+
+    const timer = setTimeout(() => {
+      setPresencesRegistered(false);
+    }, 10000);
+
+    return () => clearTimeout(timer);
+  }, [presencesRegistered, setPresencesRegistered]);
 
   if (loading || loadingByPendingPresences) {
     return <HomeSkeleton />;
@@ -284,11 +289,12 @@ function Home() {
           <ErrorMessage title='Erro ao sincronizar presenças pendentes' message={error} />
         )}
 
-        <StatusBanner
-          open={openStatusBanner}
-          variant={variant}
-          message={message}
-        />
+        {presencesRegistered && (
+          <SuccessMessage
+            title='Sucesso!'
+            message='As presenças foram registradas com sucesso.'
+          />
+        )}
         
         <BannerWelcome
           name={name}

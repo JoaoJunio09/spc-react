@@ -2,14 +2,13 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { usePresenceContext } from "../../../context/PresenceContext";
+import { useAuthContext } from "../../../context/authContextValue";
 import type { CatechumenResponse } from "../../../data/catechumen/CatechumenResponse";
 import type { PresenceRequest } from "../../../data/presence/PresenceRequest";
-import usePresenceService from "../../../hooks/usePresenceService";
 import useAuthenticatedCatechist from "../../../hooks/useAuthenticatedCatechist";
-import type { InfoDialogState } from "../../../types/InfoDialogState";
-import { useStatusBannerContext } from "../../../context/StatusBannerContext";
-import { useAuthContext } from "../../../context/authContextValue";
+import usePresenceService from "../../../hooks/usePresenceService";
 import { findVaultByCatechistId, removePendingAttendances } from "../../../services/IndexedDb";
+import type { InfoDialogState } from "../../../types/InfoDialogState";
 
 function useConfirmPresense() {
 	const { massId: paramMassId } = useParams();
@@ -17,9 +16,8 @@ function useConfirmPresense() {
 	const pending = searchParams.get('pendente') === 'true';
 	const [error, setError] = useState<string | null>(null);
 	const [massId, setMassId] = useState<number | null>(paramMassId ? Number(paramMassId) : null);
-	const { clearPresenceFlow, pendingPresences, setPendingPresences } = usePresenceContext();
+	const { clearPresenceFlow, pendingPresences, setPendingPresences, setPresencesRegistered } = usePresenceContext();
 	const queryClient = useQueryClient();
-	const { showStatusBanner } = useStatusBannerContext();
 	const { username } = useAuthContext();
 	const [catechumensConfirm] = useState<CatechumenResponse[] | null>(() => {
 		const stored = sessionStorage.getItem('@catechumensPresent');
@@ -100,7 +98,7 @@ function useConfirmPresense() {
 				description: 'Os catequizandos foram confirmados na missa e o sistema atualizou os registros corretamente.',
 				buttonText: 'Perfeito', path: '/inicio'
 			});
-			showStatusBanner('success', 'As Presenças foram registradas com sucesso.');
+			setPresencesRegistered(true);
 		} catch {
 			openInfoDialog({
 				variant: 'error', title: 'Erro no servidor',
