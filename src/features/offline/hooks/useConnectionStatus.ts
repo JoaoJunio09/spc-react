@@ -37,16 +37,18 @@ export default function useConnectionStatus() {
 			}
 		}
 
-		verify();
-
-		const intervalId = setInterval(verify, 5000);
-
 		const handleOffline = () => setStatus("offline");
-		window.addEventListener('offline', handleOffline);
-		window.addEventListener('online', verify);
+		let intervalId: number | undefined;
+		const initialTimeoutId = window.setTimeout(() => {
+			void verify();
+			intervalId = window.setInterval(verify, 5000);
+			window.addEventListener('offline', handleOffline);
+			window.addEventListener('online', verify);
+		}, 5000);
 
 		return () => {
-      clearInterval(intervalId);
+			window.clearTimeout(initialTimeoutId);
+			window.clearInterval(intervalId);
       window.removeEventListener('offline', handleOffline);
       window.removeEventListener("online", verify);
     };
