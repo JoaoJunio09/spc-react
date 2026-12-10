@@ -45,10 +45,7 @@ function InfoDialog({
 
           <div className="spc-info-dialog__header">
             <div className={`spc-info-dialog__icon spc-info-dialog__icon--${variant}`}>
-              {variant === "success" && "✓"}
-              {variant === "error" && "!"}
-              {variant === "info" && "i"}
-              {variant === "warning" && "!"}
+              i
             </div>
 
             <div className="spc-info-dialog__heading">

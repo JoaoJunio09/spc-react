@@ -9,6 +9,7 @@ import useNotifications from '../../../features/notifications/hooks/useNotificat
 import Nav, { DesktopNav } from '../nav';
 import { toast } from 'react-toastify';
 import axios from 'axios';
+import ConfirmDialog from '../../feedback/ConfirmDialog/ConfirmDialog';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -45,6 +46,8 @@ function CommunityLabel({ communityOrParish }: { communityOrParish: CommunityOrP
 function Header({ active }: HeaderProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isNotificationDrawerOpen, setIsNotificationDrawerOpen] = useState(false);
+  const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications();
   const { auth, logout } = useAuthContext();
@@ -56,6 +59,8 @@ function Header({ active }: HeaderProps) {
   }
 
   async function handleLogout() {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
     try {
       await logout();
     }
@@ -65,6 +70,9 @@ function Header({ active }: HeaderProps) {
       toast.error(
         'Não foi possível confirmar a saída. Verifique sua conexão e tente novamente.'
       );
+    }
+    finally {
+      setIsLoggingOut(false);
     }
   }
 
@@ -146,7 +154,7 @@ function Header({ active }: HeaderProps) {
               unreadCount={unreadCount}
               onNotificationsClick={() => setIsNotificationDrawerOpen(true)}
               onSettingsClick={() => navigate('/configuracoes')}
-              onLogout={handleLogout}
+              onLogout={() => setIsLogoutDialogOpen(true)}
               settingsActive={active === 'settings'}
             />
           </div>
@@ -161,7 +169,10 @@ function Header({ active }: HeaderProps) {
           roles={auth.roles}
           communityOrParish={communityOrParish}
           userName={auth.fullName ?? ''}
-          onLogout={handleLogout}
+          onLogout={() => {
+            setIsMobileMenuOpen(false);
+            setIsLogoutDialogOpen(true);
+          }}
           onClose={() => setIsMobileMenuOpen(false)}
         />
       )}
@@ -174,6 +185,18 @@ function Header({ active }: HeaderProps) {
         unreadCount={unreadCount}
         markAsRead={markAsRead}
         markAllAsRead={markAllAsRead}
+      />
+      <ConfirmDialog
+        open={isLogoutDialogOpen}
+        onOpenChange={setIsLogoutDialogOpen}
+        title="Sair do sistema"
+        description="Tem certeza que deseja sair da sua conta?"
+        confirmText="Sim, sair"
+        cancelText="Continuar aqui"
+        variant="danger"
+        loading={isLoggingOut}
+        closeOnConfirm={false}
+        onConfirm={handleLogout}
       />
     </>
   );

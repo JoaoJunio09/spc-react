@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import CatechumenCard from '../../registerPresence/components/CatechumenCard';
 import '../../registerPresence/styles/registerPresence.css';
 import useRegisterOffline from '../hooks/useRegisterOffline';
-import ErrorMessage from '../../../components/feedback/ErrorMessage';
+import FeedbackMessage from '../../../components/feedback/FeedbackMessage';
 
 function OfflinePresenceRegistration() {
 	const [pin, setPin] = useState('');
@@ -123,7 +123,7 @@ function OfflinePresenceRegistration() {
 				<section className="my-6 rounded-2xl border border-amber-200 bg-white p-6 shadow-sm">
 					<h1 className="text-xl font-bold">Presenças pendentes neste perfil</h1>
 					<p className="mt-2 text-slate-600">Digite o PIN usado no registro para visualizar ou adicionar presenças.</p>
-					{error && <ErrorMessage title="Não foi possível desbloquear" message={error} />}
+					{error && <FeedbackMessage variant="error" role="alert" title="Não foi possível desbloquear" message={error} />}
 					<form className="mt-4 flex flex-wrap gap-3" onSubmit={async event => { event.preventDefault(); if (await unlock(pin)) setPin(''); }}>
 						<label htmlFor="unlock-pin" className="sr-only">PIN de 6 dígitos</label>
 						<input id="unlock-pin" type="password" inputMode="numeric" autoComplete="off" maxLength={6} pattern="[0-9]{6}" required value={pin} onChange={event => setPin(event.target.value.replace(/\D/g, '').slice(0, 6))} className="min-h-12 rounded-lg border border-slate-300 px-3" placeholder="PIN de 6 dígitos" />
@@ -159,7 +159,7 @@ function OfflinePresenceRegistration() {
 						</div>
 					</section>
 
-					{error && <ErrorMessage title='Erro ao carregar' message={error} />}
+					{error && <FeedbackMessage variant="error" role="alert" title='Erro ao carregar' message={error} />}
 
 
 					<section

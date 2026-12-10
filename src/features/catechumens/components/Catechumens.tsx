@@ -1,5 +1,5 @@
 import useCatechumens from '../hooks/useCatechumens';
-import ErrorMessage from '../../../components/feedback/ErrorMessage';
+import FeedbackMessage from '../../../components/feedback/FeedbackMessage';
 import AllCatechumens from './AllCatechumens';
 import MineCatechumens from './MineCatechumens';
 
@@ -30,7 +30,7 @@ function Catechumens({ scope }: CatechumensScope) {
 	} = useCatechumens(scope);
 
 	if (scope === 'mine' && catechistError) {
-		return <ErrorMessage title="Erro ao carregar seu perfil" message={catechistError} />;
+		return <FeedbackMessage variant="error" role="alert" title="Erro ao carregar seu perfil" message={catechistError} />;
 	}
 
 	return (

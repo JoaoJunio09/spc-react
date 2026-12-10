@@ -31,10 +31,6 @@ function HomeSkeleton() {
                 <Skeleton width={72} height={16} />
               </div>
             </div>
-            <div className="mt-8 pt-5 border-t border-slate-100 flex items-center justify-between gap-4">
-              <Skeleton width={220} height={14} />
-              <Skeleton width={96} height={32} borderRadius={12} />
-            </div>
           </article>
 
           <article className="bg-white p-6 sm:p-8 rounded-2.5xl border border-slate-200/80 shadow-sm">
@@ -45,10 +41,6 @@ function HomeSkeleton() {
                 <Skeleton width="55%" height={28} />
                 <Skeleton width="75%" height={16} />
               </div>
-            </div>
-            <div className="mt-8 pt-5 border-t border-slate-100 flex items-center justify-between">
-              <Skeleton width={140} height={14} />
-              <Skeleton width={132} height={24} borderRadius={8} />
             </div>
           </article>
         </section>

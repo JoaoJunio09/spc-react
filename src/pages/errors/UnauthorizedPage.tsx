@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import React from 'react';
 import { Link } from 'react-router-dom';
+import FeedbackMessage from '../../components/feedback/FeedbackMessage';
 
 const Styles: React.FC = () => (
   <style>{`
@@ -71,15 +72,16 @@ const ErrorHeader: React.FC = () => (
 );
 
 // Componente que evita jargões assustadores e foca na usabilidade para o público maduro
-const ErrorMessage: React.FC = () => (
-  <section className="text-center text-slate-600 text-[0.95rem] sm:text-base leading-relaxed space-y-3 max-w-[440px] mx-auto mb-8">
-    <p>
-      Não foi possível acessar a funcionalidade solicitada.
-    </p>
-    <p className="font-medium text-slate-500">
-      Isso pode ter acontecido porque sua sessão expirou após um tempo sem uso, ou porque sua conta não possui permissão para ver esta página.
-    </p>
-  </section>
+const PageFeedback: React.FC = () => (
+  <FeedbackMessage
+    variant="error"
+    role="alert"
+    title="Acesso negado"
+    message={<>
+      <p>Não foi possível acessar a funcionalidade solicitada.</p>
+      <p className="mt-3">Isso pode ter acontecido porque sua sessão expirou após um tempo sem uso, ou porque sua conta não possui permissão para ver esta página.</p>
+    </>}
+  />
 );
 
 // Componente de ações do card (Reconectar / Voltar ao Dashboard)
@@ -142,7 +144,7 @@ function UnauthorizedPage() {
         <div className="max-w-[480px] w-full bg-white p-6 sm:p-8 md:p-10 rounded-[24px] shadow-xl border border-slate-200/80 text-center animate-card">
           <ErrorIllustration />
           <ErrorHeader />
-          <ErrorMessage />
+          <PageFeedback />
           <ErrorActions />
           <HelpSection />
         </div>

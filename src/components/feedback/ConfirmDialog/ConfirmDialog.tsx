@@ -9,6 +9,7 @@ type ConfirmDialogProps = {
   cancelText?: string;
   variant?: "default" | "danger";
   loading?: boolean;
+  closeOnConfirm?: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void | Promise<void>;
 };
@@ -21,11 +22,12 @@ function ConfirmDialog({
   cancelText = "Cancelar",
   variant = "default",
   loading = false,
+  closeOnConfirm = true,
   onOpenChange,
   onConfirm,
 }: ConfirmDialogProps) {
   return (
-    <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
+    <AlertDialog.Root open={open} onOpenChange={nextOpen => { if (!loading) onOpenChange(nextOpen); }}>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="confirm-dialog-overlay" />
 
@@ -57,7 +59,10 @@ function ConfirmDialog({
                     ? "confirm-dialog-button-danger"
                     : "confirm-dialog-button-confirm"
                 }`}
-                onClick={onConfirm}
+                onClick={event => {
+                  if (!closeOnConfirm) event.preventDefault();
+                  void onConfirm();
+                }}
                 disabled={loading}
               >
                 {loading ? "Processando..." : confirmText}

@@ -1,6 +1,6 @@
 import type { CatechumenResponse } from '../../../data/catechumen/CatechumenResponse';
 import { DefineNameCatechists } from '../../../utils/DefineNameCatechists';
-import ErrorMessage from '../../../components/feedback/ErrorMessage';
+import FeedbackMessage from '../../../components/feedback/FeedbackMessage';
 
 type Props = {
 	pending: boolean;
@@ -42,7 +42,7 @@ function PresenceReviewScreen({
 					))}
 				</div>
 			</section>
-			{error && <ErrorMessage title="Erro ao salvar" message={error} />}
+			{error && <FeedbackMessage variant="error" role="alert" title="Erro ao salvar" message={error} />}
 			<section className="review-actions">
 				{onBack && <button type="button" onClick={onBack} className="btn-back">{pending ? 'Voltar às missas' : 'Voltar e registrar'}</button>}
 				<button

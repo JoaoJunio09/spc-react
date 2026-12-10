@@ -1,13 +1,10 @@
 import {
   Church,
-  MapPin,
-  User
+  MapPin
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import ErrorMessage from '../../../components/feedback/ErrorMessage';
-import SuccessMessage from '../../../components/feedback/SuccessMessage';
-import WarningMessage from '../../../components/feedback/WarningMessage';
+import FeedbackMessage from '../../../components/feedback/FeedbackMessage';
 import { useAuthContext } from '../../../context/authContextValue';
 import usePendingPresences from '../../offline/hooks/usePendingPresences';
 import useCalendaryModal from '../hooks/useCalendaryModal';
@@ -99,18 +96,6 @@ const Indicators = ({
             </span>
           </div>
         </div>
-
-        {/* Botão de Ação "Seu Perfil" */}
-        <div className="mt-8 pt-5 border-t border-slate-100 flex items-center justify-between">
-          <p className="text-xs font-medium text-slate-400">Perfil sincronizado de forma segura</p>
-          <button 
-            // onClick={() => setActiveMenu("Seu Perfil")}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-extrabold rounded-xl transition-all cursor-pointer border border-amber-200/50"
-          >
-            <User className="w-3.5 h-3.5 text-amber-600" />
-            Seu Perfil
-          </button>
-        </div>
       </div>
 
       {/* 2. Card de Próxima Missa */}
@@ -156,18 +141,7 @@ const Indicators = ({
             )}
           </div>
         </div>
-
-        {/* Rodapé explicativo do compromisso */}
-        <div className="mt-8 pt-5 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-400">
-          <span>Compromisso Paroquial</span>
-          {true && (
-            <span className="text-indigo-700 bg-indigo-50 border border-indigo-100 px-2.5 py-1 rounded-lg font-bold uppercase text-[10px]">
-              Presença Obrigatória
-            </span>
-          )}
-        </div>
       </div>
-
     </section>
   )
 }
@@ -265,7 +239,9 @@ function Home() {
         )}
 
         {otherVaultsWithPending.length > 0 && (
-          <WarningMessage
+          <FeedbackMessage
+            variant="warning"
+            role="alert"
             title="Presenças pendentes de outro catequista"
             message={otherVaultsWithPending.map(vault => {
               const ownerName = vault.ownerName ?? `catequista ${vault.ownerUserId}`;
@@ -282,15 +258,16 @@ function Home() {
                 Continuar minhas presenças pendentes
               </button>
             )}
-          </WarningMessage>
+          </FeedbackMessage>
         )}
 
         {error && (
-          <ErrorMessage title='Erro ao carregar' message={error} />
+          <FeedbackMessage variant="error" role="alert" title='Erro ao carregar' message={error} />
         )}
 
         {presencesRegistered && (
-          <SuccessMessage
+          <FeedbackMessage
+            variant="success"
             title='Sucesso!'
             message='As presenças foram registradas com sucesso.'
           />

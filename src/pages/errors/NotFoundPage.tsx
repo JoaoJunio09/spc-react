@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import React from 'react';
 import { Link } from 'react-router-dom';
+import FeedbackMessage from '../../components/feedback/FeedbackMessage';
 
 const Styles: React.FC = () => (
   <style>{`
@@ -106,15 +107,16 @@ const ErrorHeader: React.FC = () => (
 );
 
 // Mensagem explicativa focada em usabilidade e acolhimento para o público da catequese
-const ErrorMessage: React.FC = () => (
-  <section className="text-center text-slate-600 text-[0.95rem] sm:text-base leading-relaxed space-y-3.5 max-w-[440px] mx-auto mb-8">
-    <p>
-      A página que você tentou acessar não existe ou foi movida para outro endereço.
-    </p>
-    <p className="font-medium text-slate-500">
-      Verifique se o endereço digitado está correto ou utilize as opções abaixo para continuar navegando normalmente pelo sistema.
-    </p>
-  </section>
+const PageFeedback: React.FC = () => (
+  <FeedbackMessage
+    variant="error"
+    role="alert"
+    title="Página não encontrada"
+    message={<>
+      <p>A página que você tentou acessar não existe ou foi movida para outro endereço.</p>
+      <p className="mt-3">Verifique se o endereço digitado está correto ou utilize as opções abaixo para continuar navegando normalmente pelo sistema.</p>
+    </>}
+  />
 );
 
 // Componente de ações do card (Retornar ao Início / Voltar à Página Anterior)
@@ -178,7 +180,7 @@ function NotFoundPage() {
         <div className="max-w-[480px] w-full bg-white p-6 sm:p-8 md:p-10 rounded-[24px] shadow-xl border border-slate-200/80 text-center animate-card">
           <ErrorIllustration />
           <ErrorHeader />
-          <ErrorMessage />
+          <PageFeedback />
           <ErrorActions />
           <HelpSection />
         </div>

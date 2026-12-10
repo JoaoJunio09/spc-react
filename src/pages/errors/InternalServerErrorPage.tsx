@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import React from 'react';
 import { Link } from 'react-router-dom';
+import FeedbackMessage from '../../components/feedback/FeedbackMessage';
 
 // ==========================================
 // COMPONENTE: ErrorIllustration
@@ -54,17 +55,18 @@ const ErrorHeader: React.FC = () => (
 );
 
 // ==========================================
-// COMPONENTE: ErrorMessage
+// COMPONENTE: PageFeedback
 // ==========================================
-const ErrorMessage: React.FC = () => (
-  <section className="text-center text-slate-600 text-[0.95rem] sm:text-base leading-relaxed space-y-3.5 max-w-[460px] mx-auto mb-8">
-    <p>
-      Não foi possível processar sua solicitação neste momento. Isso pode ter acontecido devido a uma instabilidade temporária do sistema.
-    </p>
-    <p className="font-medium text-slate-500">
-      Aguarde alguns instantes e tente novamente. Se o problema persistir, entre em contato com a coordenação responsável pelo sistema.
-    </p>
-  </section>
+const PageFeedback: React.FC = () => (
+  <FeedbackMessage
+    variant="error"
+    role="alert"
+    title="Erro no servidor"
+    message={<>
+      <p>Não foi possível processar sua solicitação neste momento. Isso pode ter acontecido devido a uma instabilidade temporária do sistema.</p>
+      <p className="mt-3">Aguarde alguns instantes e tente novamente. Se o problema persistir, entre em contato com a coordenação responsável pelo sistema.</p>
+    </>}
+  />
 );
 
 // ==========================================
@@ -130,7 +132,7 @@ function InternalServerErrorPage() {
         <div className="max-w-[500px] w-full bg-white p-6 sm:p-8 md:p-10 rounded-3xl shadow-xl border border-slate-200/80 text-center animate-[loginCardReveal_0.5s_cubic-bezier(0.16,1,0.3,1)_forwards]">
           <ErrorIllustration />
           <ErrorHeader />
-          <ErrorMessage />
+          <PageFeedback />
           <ErrorActions />
           <HelpSection />
         </div>

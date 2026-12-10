@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 
 import 'react-loading-skeleton/dist/skeleton.css';
 import './global.css';
+import './components/feedback/FeedbackMessage/toast.css';
 
 import App from './App.tsx';
 

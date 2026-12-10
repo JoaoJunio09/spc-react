@@ -1,6 +1,6 @@
 import { ArrowRight, CalendarDays, Church } from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
-import ErrorMessage from '../../../components/feedback/ErrorMessage';
+import FeedbackMessage from '../../../components/feedback/FeedbackMessage';
 import CalendaryModal from '../../home/components/CalendaryModal';
 import EventDetails, { NoMassesEmptyState } from '../../home/components/EventDetails';
 import type { Event } from '../../home/hooks/useLoadEvent';
@@ -51,7 +51,7 @@ function OfflineMassSelection({
 				</button>
 			</div>
 			{isLoading ? <MassesSkeleton /> : isError ? (
-				<ErrorMessage title="Não foi possível carregar as missas" message="Verifique sua conexão e tente novamente em alguns instantes." />
+				<FeedbackMessage variant="error" role="alert" title="Não foi possível carregar as missas" message="Verifique sua conexão e tente novamente em alguns instantes." />
 			) : events.length === 0 ? (
 				<NoMassesEmptyState message={emptyMessage} description="Abra o calendário para consultar missas em outra data." />
 			) : (
