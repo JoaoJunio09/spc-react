@@ -15,7 +15,7 @@ export default function CatechumenNotFound({
 	retrying = false
 }: CatechumenNotFoundProps) {
   return (
-    <section className="flex items-center justify-center py-16 sm:py-24">
+    <section className="flex w-full items-center justify-center">
       <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 text-center">
         <div className="mx-auto mb-5 w-14 h-14 rounded-full bg-rose-50 ring-8 ring-rose-50/50 flex items-center justify-center">
           <UserX className="w-7 h-7 text-rose-500" />

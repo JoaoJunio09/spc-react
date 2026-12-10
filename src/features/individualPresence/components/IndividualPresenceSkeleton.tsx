@@ -3,8 +3,8 @@ import Skeleton, { SkeletonTheme } from "react-loading-skeleton";
 export default function IndividualPresenceSkeleton() {
   return (
     <SkeletonTheme baseColor="#e2e8f0" highlightColor="#f1f5f9">
-      <div className="min-h-screen bg-slate-50 text-left pb-16">
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+      <div className="bg-slate-50 text-left">
+        <main>
           {/* Apresentação */}
           <section className="mb-6">
             <div className="flex gap-3 justify-between items-center flex-wrap">

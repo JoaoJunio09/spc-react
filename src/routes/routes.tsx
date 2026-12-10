@@ -67,9 +67,20 @@ function ParishRoutes() {
 	)
 }
 
+function AdminRoutes() {
+	return (
+		<AuthProvider>
+			<ScrollToTop />
+			<Routes>
+				<Route path="/admin" element={<PlatformAdmin />} />
+			</Routes>
+		</AuthProvider>
+	)
+}
+
 export default function RoutesApp() {
 	return <BrowserRouter><Routes>
-		<Route path="/admin/*" element={<PlatformAdmin />} />
+		<Route path="/admin/*" element={<AdminRoutes />} />
 		<Route path="*" element={<ParishRoutes />} />
 	</Routes></BrowserRouter>;
 }

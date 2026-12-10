@@ -193,8 +193,8 @@ function IndividualPresence() {
   const isReportReady = !!catechumen && !loading;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans antialiased text-left pb-16">
-     	<main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className={`bg-slate-50 text-slate-800 font-sans antialiased text-left ${loading || !catechumen ? '' : 'min-h-screen pb-16'}`}>
+      	<main className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${loading ? 'py-6' : !catechumen ? 'min-h-[calc(100svh-8rem)] flex flex-col justify-center py-6' : 'py-8'}`}>
         {loading ? (
           <>
             <TopProgressBar />
