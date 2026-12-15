@@ -1,58 +1,73 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 import { apiBaseUrl } from '../../../services/apiBaseUrl';
 
 const healthUrl = `${apiBaseUrl}/api/health`;
+const HEALTH_TIMEOUT_MS = 8000;
 
 export default function useConnectionStatus() {
-	const [status, setStatus] = useState<'online' | 'unstable' | 'offline'>('online');
+  const [status, setStatus] = useState<'online' | 'unstable' | 'offline'>('online');
 
-	useEffect(() => {
-		const verify = async () => {
-			if (!navigator.onLine) {
-				setStatus('offline');
-				return;
-			}
+  useEffect(() => {
+    let active = true;
+    let checking = false;
+    let hasSucceeded = false;
+    let currentRequest: AbortController | null = null;
 
-			const start = performance.now();
+    const verify = async () => {
+      if (checking || !active) return;
+      if (!navigator.onLine) {
+        setStatus('offline');
+        return;
+      }
 
-			try {
-				const response = await fetch(healthUrl, {
-					method: 'HEAD',
-					cache: 'no-store',
-					signal:	AbortSignal.timeout(4000)
-				});
+      checking = true;
+      const controller = new AbortController();
+      currentRequest = controller;
+      const timeoutId = window.setTimeout(() => controller.abort(), HEALTH_TIMEOUT_MS);
+      const start = performance.now();
 
-				const latency = performance.now() - start;
+      try {
+        const response = await fetch(healthUrl, {
+          method: 'HEAD',
+          cache: 'no-store',
+          signal: controller.signal
+        });
 
-				if (!response.ok) {
-					setStatus('offline');
-				} else if (latency > 1800) {
-					setStatus('unstable');
-				} else {
-					setStatus('online');
-				}
-			}
-			catch {
-				setStatus('offline')
-			}
-		}
-
-		const handleOffline = () => setStatus("offline");
-		let intervalId: number | undefined;
-		const initialTimeoutId = window.setTimeout(() => {
-			void verify();
-			intervalId = window.setInterval(verify, 5000);
-			window.addEventListener('offline', handleOffline);
-			window.addEventListener('online', verify);
-		}, 5000);
-
-		return () => {
-			window.clearTimeout(initialTimeoutId);
-			window.clearInterval(intervalId);
-      window.removeEventListener('offline', handleOffline);
-      window.removeEventListener("online", verify);
+        if (!active) return;
+        const latency = performance.now() - start;
+        if (!response.ok) {
+          setStatus('offline');
+        } else {
+          setStatus(hasSucceeded && latency > 1800 ? 'unstable' : 'online');
+          hasSucceeded = true;
+        }
+      } catch {
+        if (active) setStatus('offline');
+      } finally {
+        window.clearTimeout(timeoutId);
+        currentRequest = null;
+        checking = false;
+      }
     };
-	}, []);
 
-	return status;
+    const handleOffline = () => setStatus('offline');
+    let intervalId: number | undefined;
+    const initialTimeoutId = window.setTimeout(() => {
+      void verify();
+      intervalId = window.setInterval(() => void verify(), 5000);
+      window.addEventListener('offline', handleOffline);
+      window.addEventListener('online', verify);
+    }, 5000);
+
+    return () => {
+      active = false;
+      currentRequest?.abort();
+      window.clearTimeout(initialTimeoutId);
+      window.clearInterval(intervalId);
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('online', verify);
+    };
+  }, []);
+
+  return status;
 }

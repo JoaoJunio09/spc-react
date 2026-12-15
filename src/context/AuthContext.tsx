@@ -22,6 +22,11 @@ type AuthProviderProps = {
 	children: ReactNode
 }
 
+function isTransientAuthError(error: unknown): boolean {
+	return axios.isAxiosError(error) &&
+		(error.response === undefined || [502, 503, 504].includes(error.response.status));
+}
+
 export function AuthProvider({ children }: AuthProviderProps) {
 	const [auth, setAuth] = useState<AuthenticatedUser | null>(null);
 	const [loadingAuth, setLoadingAuth] = useState(true);
@@ -146,12 +151,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
 			if (!isCurrent()) return;
 
 			try {
-				const user = await authService.me();
-
-				if (!isCurrent()) return;
-
-				if (active) {
-					setAuth(user);
+				for (let attempt = 0; attempt < 6; attempt += 1) {
+					try {
+						const user = await authService.me();
+						if (!isCurrent()) return;
+						setAuth(user);
+						return;
+					} catch (error: unknown) {
+						if (!isCurrent()) return;
+						if (!isTransientAuthError(error) || attempt === 5) throw error;
+						await new Promise<void>(resolve => window.setTimeout(resolve, 5000));
+					}
 				}
 			} catch (error: unknown) {
 				if (!isCurrent()) return;
