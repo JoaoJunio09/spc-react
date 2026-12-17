@@ -13,7 +13,7 @@ import ConnectionStatusMonitor from "../features/offline/components/ConnectionSt
 
 import { AuthProvider } from "../context/AuthContext";
 import { PresenceProvider } from "../context/PresenceContext";
-import InternalServerErrorPage from "../pages/errors/InternalServerErrorPage";
+import PageError from "../components/feedback/PageError";
 import NotFoundPage from "../pages/errors/NotFoundPage";
 import UnauthorizedPage from "../pages/errors/UnauthorizedPage";
 import IndividualPresencePage from "../pages/features/IndividualPresencePage";
@@ -37,7 +37,7 @@ function ParishRoutes() {
 					<Route path="/releases/1.1.0" element={<ReleaseV11Page />} />
 
 					<Route path="/" element={<LoginPage />} />
-					<Route path="/error" element={<InternalServerErrorPage />} />
+					<Route path="/error" element={<PageError />} />
 					<Route path="/unauthorized" element={<UnauthorizedPage />} />
 					<Route path="/notfound" element={<NotFoundPage />} />
 					
@@ -59,7 +59,6 @@ function ParishRoutes() {
 						<Route path="/presencas/catequizando/:catechumenId" element={<IndividualPresencePage />} />
 						<Route path="/configuracoes" element={<SettingsPage />} />
 					</Route>
-
 					<Route path="*" element={<NotFoundPage />} />
 				</Routes>
 			</PresenceProvider>
