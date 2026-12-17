@@ -1,219 +1,223 @@
+.masses-page {
+  min-height: calc(100vh - 180px);
+  background: #f8fafc;
+  padding: 40px 0 56px;
+}
+
 .masses-container {
-	width: 100%;
-	max-width: 1000px;
-	margin: 0 auto;
-	padding: 0 20px;
-	overflow-x: hidden;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 16px;
 }
 
-/* PAGE TITLES */
-.page-intro {
-	padding: 3rem 0 2rem;
+.masses-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 32px;
 }
 
-.page-intro h2 {
-	font-size: 2rem;
-	color: var(--text-main);
-	margin-bottom: 0.5rem;
+.masses-heading h1 {
+  color: #0f172a;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -.025em;
+  line-height: 1.25;
 }
 
-.page-intro p {
-	color: var(--text-muted);
-	font-size: 1.1rem;
+@media (min-width: 640px) { .masses-heading h1 { font-size: 1.875rem; } }
+
+.masses-heading p {
+  margin-top: 9px;
+  color: #64748b;
 }
 
-/* BUTTONS */
-.btn-large {
-	background-color: var(--primary);
-	color: white;
-	border: none;
-	padding: 1.2rem 2.5rem;
-	border-radius: 12px;
-	font-size: 1.2rem;
-	font-weight: 700;
-	cursor: pointer;
-	transition: background 0.2s;
-	display: inline-block;
-	text-align: center;
+.masses-create {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 12px;
+  background: #d97706;
+  color: white;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 6px 16px rgb(180 83 9 / 18%);
+  transition: background .2s, transform .2s, box-shadow .2s;
 }
 
-.btn-large:hover {
-	background-color: var(--primary-dark);
+.masses-create:hover {
+  background: #b45309;
+  transform: translateY(-2px);
+  box-shadow: 0 9px 20px rgb(180 83 9 / 23%);
 }
 
-/* MISSAS LIST */
-.list-section-masses {
-	padding-bottom: 4rem;
+.masses-list {
+  width: 100%;
 }
 
-.list-header {
-	margin: 2rem 0 1rem;
-	font-size: 1.3rem;
-	font-weight: 700;
-	color: var(--text-muted);
+.masses-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
 }
 
-.missas-grid {
-	display: grid;
-	grid-template-columns: 1fr;
-	gap: 1.5rem;
+.masses-toolbar h2 {
+  color: #0f172a;
+  font-size: 1.2rem;
+  font-weight: 800;
 }
+
+.masses-toolbar p {
+  margin-top: 3px;
+  color: #64748b;
+  font-size: .85rem;
+}
+
+.masses-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 11px;
+  color: #94a3b8;
+  background: #fff;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.masses-search:focus-within {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 3px #fef3c7;
+}
+
+.masses-search input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #0f172a;
+  font: inherit;
+  font-size: .9rem;
+}
+
+.masses-search input::placeholder { color: #94a3b8; }
+.masses-search button { border: 0; background: none; color: #64748b; cursor: pointer; }
+
+.missas-grid { display: grid; gap: 12px; }
 
 .missa-card {
-  background: var(--white);
-  border-radius: 16px;
-  padding: 1.5rem 2rem;
-  box-shadow: var(--shadow);
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  border-left: 6px solid var(--primary);
+  gap: 20px;
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 15px;
+  background: #fff;
+  transition: border-color .2s, box-shadow .2s, transform .2s;
 }
 
-.missa-card-register-presence {
-  opacity: 0.45;
-  border-left: 6px solid rgb(6, 183, 6);
+.missa-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 8px 20px rgb(15 23 42 / 7%);
+  transform: translateY(-2px);
 }
 
-.missa-info h3 {
-	font-size: 1.4rem;
-	margin-bottom: 0.3rem;
+.missa-date-tile {
+  display: grid;
+  align-content: center;
+  flex: 0 0 62px;
+  height: 62px;
+  border: 1px solid #fde68a;
+  border-radius: 12px;
+  background: #fffbeb;
+  color: #92400e;
+  text-align: center;
+  line-height: 1.1;
 }
 
-.missa-info p {
-	color: var(--text-muted);
-	font-size: 1.1rem;
-	font-weight: 500;
+.missa-date-tile strong { font-size: 1.55rem; font-weight: 800; }
+.missa-date-tile span { margin-top: 2px; font-size: .7rem; font-weight: 800; text-transform: uppercase; }
+.missa-info { flex: 1; min-width: 0; }
+.missa-info h3 { color: #0f172a; font-size: 1rem; font-weight: 800; line-height: 1.3; }
+
+.missa-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-top: 7px;
+  color: #64748b;
+  font-size: .85rem;
 }
 
-.missa-actions {
-	display: flex;
-	gap: 12px;
+.missa-meta span { display: inline-flex; align-items: center; gap: 6px; }
+.missa-meta svg { flex: 0 0 auto; color: #d97706; }
+.missa-actions { display: flex; align-items: stretch; gap: 8px; }
+
+.missa-actions a,
+.missa-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 88px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .2s, border-color .2s, transform .2s;
 }
 
-.missa-actions-register-presence {
-  display: none;
+.missa-edit { background: #f1f5f9; color: #334155; }
+.missa-edit:hover { background: #e2e8f0; border-color: #cbd5e1; }
+.missa-remove { background: #fff1f2; color: #be123c; }
+.missa-remove:hover { background: #ffe4e6; border-color: #fecdd3; }
+.missa-actions a:active, .missa-actions button:active { transform: scale(.97); }
+.masses-create:focus-visible, .missa-actions :focus-visible, .masses-search button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
+
+.masses-empty {
+  display: grid;
+  justify-items: center;
+  padding: 62px 20px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 15px;
+  color: #94a3b8;
+  text-align: center;
 }
 
-.btn-action {
-	padding: 0.8rem 1.5rem;
-	border-radius: 8px;
-	font-weight: 700;
-	cursor: pointer;
-	border: none;
-	font-size: 1rem;
+.masses-empty h3 { margin-top: 13px; color: #334155; font-size: 1.05rem; font-weight: 800; }
+.masses-empty p { margin-top: 5px; color: #64748b; font-size: .9rem; }
+
+@media (min-width: 640px) { .masses-container { padding-inline: 24px; } }
+@media (min-width: 1024px) { .masses-container { padding-inline: 32px; } }
+
+@media (max-width: 720px) {
+  .masses-heading { align-items: stretch; flex-direction: column; }
+  .masses-create { align-self: flex-start; }
+  .masses-toolbar { align-items: stretch; flex-direction: column; }
+  .masses-search { width: 100%; }
+  .missa-card { align-items: flex-start; flex-wrap: wrap; gap: 12px; padding: 16px; }
+  .missa-date-tile { flex-basis: 54px; height: 54px; }
+  .missa-actions { width: 100%; margin-top: 2px; }
+  .missa-actions a, .missa-actions button { flex: 1 1 0; min-width: 0; }
 }
 
-.btn-edit {
-	background-color: #E2E8F0;
-	color: var(--text-main);
-}
-
-.btn-remove {
-	background-color: #FEE2E2;
-	color: var(--danger);
-}
-
-/* MODAL */
-.mass-modal-overlay {
-	position: fixed;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	background: rgba(15, 23, 42, 0.7);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	z-index: 1000;
-	padding: 20px;
-}
-
-.mass-modal-content {
-	background: var(--white);
-	width: 100%;
-	max-width: 500px;
-	border-radius: 24px;
-	padding: 2.5rem;
-}
-
-.mass-modal-content h2 {
-	margin-bottom: 1.5rem;
-	font-size: 1.6rem;
-}
-
-.form-group {
-	margin-bottom: 1.2rem;
-}
-
-.form-group label {
-	display: block;
-	font-weight: 600;
-	margin-bottom: 0.5rem;
-	color: var(--text-main);
-}
-
-.form-group input, select {
-	width: 100%;
-	padding: 1rem;
-	border-radius: 10px;
-	border: 1px solid #CBD5E1;
-	font-size: 1.1rem;
-	font-family: inherit;
-}
-
-.modal-actions {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 15px;
-	margin-top: 2rem;
-}
-
-.btn-save {
-	background-color: var(--secondary);
-	color: white;
-	border: none;
-	padding: 1rem;
-	border-radius: 10px;
-	font-weight: 700;
-	font-size: 1.1rem;
-	cursor: pointer;
-}
-
-.btn-cancel {
-	background-color: #F1F5F9;
-	color: var(--text-muted);
-	border: none;
-	padding: 1rem;
-	border-radius: 10px;
-	font-weight: 700;
-	font-size: 1.1rem;
-	cursor: pointer;
-}
-
-/* RESPONSIVITY */
-@media (max-width: 768px) {
-  .header-container {
-		flex-direction: column;
-		gap: 15px;
-  }
-  .main-nav ul {
-		gap: 15px;
-		flex-wrap: wrap;
-		justify-content: center;
-  }
-  .missa-card {
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 1.5rem;
-  }
-  .missa-actions {
-		width: 100%;
-  }
-  .btn-action {
-		flex: 1;
-  }
-  .btn-large {
-		width: 100%;
-  }
-}
+@media (prefers-reduced-motion: reduce) { .masses-create, .missa-card, .missa-actions a, .missa-actions button { transition: none; } }

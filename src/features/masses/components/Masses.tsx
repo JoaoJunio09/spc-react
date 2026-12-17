@@ -1,112 +1,118 @@
-import { useEffect, useState } from 'react';
-import { toast } from 'react-toastify';
-import useLoadMasses from '../hooks/useLoadMasses';
-import { UtilsDate } from '../../../utils/UtilsDate';
-import MassFormModal from './MassFormModal';
-
-import '../styles/masses.css';
-import type { MassResponse } from '../../../data/mass/MassResponse';
-import useMass from '../hooks/useMass';
+import { CalendarDays, Clock3, MapPin, Plus, Search, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import ConfirmDialog from '../../../components/feedback/ConfirmDialog/ConfirmDialog';
+import FeedbackMessage from '../../../components/feedback/FeedbackMessage';
+import ClientPagination from '../../../components/pagination/ClientPagination';
+import { UtilsDate } from '../../../utils/UtilsDate';
+import useMassList from '../hooks/useMassList';
+import '../styles/masses.css';
 
-function Masses() {
-	const [isOpenModal, setIsOpenModal] 						= useState<boolean>(false);
-	const [openConfirmDelete, setOpenConfirmDelete] = useState<boolean>(false);
-	const [mass, setMass] 													= useState<MassResponse | null>(null);
-	const [massIdDeleted, setMassIdDeleted]					= useState<number>(0);
+export default function Masses() {
+  const {
+    filteredMasses,
+    search,
+    setSearch,
+    feedback,
+    loading,
+    openConfirmDelete,
+    setOpenConfirmDelete,
+    requestDelete,
+    confirmDelete,
+  } = useMassList();
 
-	const { masses, error: errorLoad, loadMasses } = useLoadMasses();
-	const { deleteMass, error: errorSavingMass } 	 = useMass();
+  return (
+    <main className="masses-page">
+      <div className="masses-container">
+        <header className="masses-heading">
+          <div>
+            <h1>Gerenciamento de Missas</h1>
+            <p>Organize as celebrações que aparecem no calendário do sistema.</p>
+          </div>
+          <Link className="masses-create" to="/missas/criar">
+            <Plus size={18} aria-hidden="true" /> Registrar missa
+          </Link>
+        </header>
 
-	function handleSaveOrUpdate(mass: MassResponse | null) {
-		setIsOpenModal(true);
-		setMass(mass);
-	}
+        {feedback && (
+          <FeedbackMessage
+            variant={feedback.variant}
+            role={feedback.variant === 'error' ? 'alert' : 'status'}
+            title={feedback.title}
+            message={feedback.message}
+          />
+        )}
 
-	function handleDeleteMass(id: number) {
-		setOpenConfirmDelete(true);
-		setMassIdDeleted(id);
-	}
-
-	useEffect(() => {
-		if (errorLoad) {
-			toast.error(errorLoad)
-		}
-		if (errorSavingMass) {
-			toast.error(errorSavingMass)
-		}
-	}, [errorLoad, errorSavingMass]);
-
-	return (
-		<main>
-			<div className="masses-container">
-        <section className="page-intro">
-					<h2>Gerenciamento de Missas</h2>
-					<p>Cadastre, edite ou remova as missas que aparecerão no calendário do sistema.</p>
-        </section>
-
-        <button
-					className="btn-large"
-					id="btnOpenModal"
-					onClick={() => handleSaveOrUpdate(null)}
-				>
-					Registrar Missa
-				</button>
-
-        <section className="list-section-masses">
-					<h3 className="list-header">Missas Registradas</h3>
-					<div className="missas-grid" id="massesGrid">
-						{masses.map(mass => (
-							<div
-								className="missa-card"
-								key={mass.id}
-								data-id={mass.id}
-								data-liturgical-calendar-id={mass.massOfLiturgicalCalendar.id}
-							>
-								<div className="missa-info">
-									<h3 id="title" className='font-semibold'>{mass.title}</h3>
-									<p id="date">{UtilsDate.formatDateTime(mass.dateTime)}</p>
+        <section className="masses-list" aria-label="Listagem de missas">
+          <ClientPagination resetKey={search} items={filteredMasses} pageSize={12} itemLabel="missas">
+            {visibleMasses => (
+              <>
+								<div className="masses-toolbar">
+									<div className="masses-search">
+										<Search size={19} aria-hidden="true" />
+										<input
+											type="text"
+											inputMode="search"
+											aria-label="Pesquisar missas por nome, local ou horário"
+											placeholder="Buscar por nome, local ou horário"
+											value={search}
+											onChange={event => setSearch(event.target.value)}
+										/>
+										{search && (
+											<button type="button" onClick={() => setSearch('')} aria-label="Limpar pesquisa">
+												<X size={17} aria-hidden="true" />
+											</button>
+										)}
+									</div>
 								</div>
-								<div className="missa-actions">
-									<button
-										className="btn-action btn-edit"
-										onClick={() => handleSaveOrUpdate(mass)}
-									>
-										Editar
-									</button>
-									<button
-										className="btn-action btn-remove"
-										onClick={() => handleDeleteMass(mass.id)}
-									>
-										Remover
-									</button>
-								</div>
-							</div>
-						))}
-					</div>
+
+								{filteredMasses.length === 0 ? (
+									<div className="masses-empty">
+										<CalendarDays size={34} aria-hidden="true" />
+										<h3>{search ? 'Nenhuma missa encontrada' : 'Nenhuma missa registrada'}</h3>
+										<p>{search ? 'Tente outro nome, local ou horário.' : 'Registre uma missa para começar a organizar a agenda.'}</p>
+									</div>
+								) : (
+									<div className="missas-grid">
+										{visibleMasses.map(mass => (
+											<article className="missa-card" key={mass.id}>
+												<div className="missa-date-tile" aria-hidden="true">
+													<strong>{mass.dateTime.slice(8, 10)}</strong>
+													<span>{new Intl.DateTimeFormat('pt-BR', { month: 'short' }).format(new Date(`${mass.dateTime.slice(0, 10)}T12:00:00`)).replace('.', '')}</span>
+												</div>
+												<div className="missa-info">
+													<h3>{mass.title}</h3>
+													<div className="missa-meta">
+														<span><Clock3 size={15} aria-hidden="true" />{UtilsDate.formatDateTime(mass.dateTime)}</span>
+														<span><MapPin size={15} aria-hidden="true" />{mass.location.replaceAll('_', ' ')}</span>
+													</div>
+												</div>
+												<div className="missa-actions">
+													<Link className="missa-edit" to={`/missas/editar?id=${mass.id}`}>Editar</Link>
+													<button type="button" className="missa-remove" onClick={() => requestDelete(mass.id)}>
+														Remover
+													</button>
+												</div>
+											</article>
+										))}
+									</div>
+								)}
+              </>
+            )}
+          </ClientPagination>
         </section>
-    	</div>
+      </div>
 
-			<ConfirmDialog
-				open={openConfirmDelete}
-				onOpenChange={setOpenConfirmDelete}
-				title='Excluir Missa'
-				description='Deseja remover essa Missa do Sistema? Não será possível recuperar após a confirmação'
-				confirmText='Sim, excluir'
-				cancelText='Cancelar'
-				variant='danger'
-				onConfirm={() => deleteMass(massIdDeleted, loadMasses)}
-			/>
-
-			{isOpenModal &&
-				<MassFormModal
-					mass={mass}
-					onClose={() => setIsOpenModal(false)}
-					onSuccess={loadMasses}
-				/>
-			}
-		</main>
-	)
+      <ConfirmDialog
+        open={openConfirmDelete}
+        onOpenChange={setOpenConfirmDelete}
+        title="Excluir Missa"
+        description="Deseja remover essa Missa do Sistema? Não será possível recuperar após a confirmação"
+        confirmText="Sim, excluir"
+        cancelText="Cancelar"
+        variant="danger"
+        loading={loading}
+        onConfirm={confirmDelete}
+      />
+    </main>
+  );
 }
-
-export default Masses;

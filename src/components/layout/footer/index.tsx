@@ -1,75 +1,55 @@
-import React from 'react';
+import { ArrowUpRight } from 'lucide-react';
+import brasaoParoquia from '../../../assets/brasao_paroquia.png';
 
-interface GlobalFooterProps {
+type GlobalFooterProps = {
   systemVersion?: string;
-}
+};
 
-/**
- * GlobalFooter Component
- * An ultra-clean, minimalist, single-line footer for professional systems.
- * Adheres strictly to the guidelines: no large slogans, no flashy badges,
- * and high professional maturity using subtle slate typography.
- */
-export const GlobalFooter: React.FC<GlobalFooterProps> = ({ 
-  systemVersion = "1.1.0"
-}) => {
+export function GlobalFooter({ systemVersion = '1.1.0' }: GlobalFooterProps) {
   return (
-    <footer className="w-full bg-white border-t border-slate-200 py-6 sm:py-7 px-4 sm:px-6 lg:px-8 select-none text-xs text-slate-500 font-medium mt-auto">
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-        
-        {/* Left Side: System identity, version and standard copyright */}
-        <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 text-slate-600">
-          <span className="font-bold text-slate-800 tracking-tight">SPC</span>
-          <span className="text-slate-300">•</span>
-          <span className="font-mono text-[11px] text-blue-700 bg-blue-50 border border-slate-150 px-1.5 py-0.5 rounded" title="Versão da release atual">
-            v{systemVersion}
-          </span>
-          <span className="text-slate-300">•</span>
-          <span>&copy; {new Date().getFullYear()} Todos os direitos reservados</span>
+    <footer className="mt-auto w-full overflow-hidden bg-[#0f172a] text-slate-300">
+      <div className="h-1 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-300" />
+      <div className="mx-auto w-full max-w-7xl px-4 py-9 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-9 border-b border-white/10 pb-8 md:flex-row md:items-start">
+          <div className="max-w-md">
+            <div className="flex items-center gap-3">
+              <img src={brasaoParoquia} alt="Brasão da paróquia" className="h-12 w-12 object-contain" />
+              <span className="text-xl font-extrabold tracking-tight text-white">SPC</span>
+              <span className="rounded-full border border-amber-400/25 px-2.5 py-1 text-[10px] font-bold tracking-wide text-amber-300">
+                v{systemVersion}
+              </span>
+            </div>
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
+              Sistema de Presença da Catequese. Organização e cuidado com cada etapa da caminhada.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-3 text-sm md:items-end">
+            <span className="text-xs font-bold uppercase tracking-[.16em] text-amber-400">Desenvolvimento</span>
+            <a
+              href="https://github.com/JoaoJunio09"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-semibold text-white transition-colors hover:text-amber-300 focus-visible:outline-amber-400"
+            >
+              João Junio <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+            <div className="flex items-center gap-4 text-slate-400">
+              <a href="https://github.com/JoaoJunio09" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-amber-300 focus-visible:outline-amber-400">GitHub</a>
+              <a href="https://www.linkedin.com/in/joaojuniodev/" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-amber-300 focus-visible:outline-amber-400">LinkedIn</a>
+            </div>
+          </div>
         </div>
 
-        {/* Right Side: Professional social connect and developer attribution */}
-        <div className="flex flex-wrap items-center justify-center md:justify-end gap-3 text-slate-500">
-          <span>Desenvolvido por</span>
-          <a 
-            href="https://github.com/JoaoJunio09" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="font-semibold text-slate-700 hover:text-slate-900 transition-colors hover:underline underline-offset-2 decoration-slate-200 hover:decoration-slate-400"
-          >
-            João Junio
-          </a>
-          <span className="text-slate-300">•</span>
-          <a 
-            href="https://github.com/JoaoJunio09" 
-            target="_blank" 
-            rel="noopener noreferrer" 
-            className="hover:text-slate-800 transition-colors flex items-center gap-0.5 text-black"
-            aria-label="GitHub do desenvolvedor"
-          >
-            GitHub
-          </a>
-          <span className="text-slate-300">•</span>
-          <a 
-            href="https://www.linkedin.com/in/joaojuniodev/" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="hover:text-slate-800 transition-colors flex items-center gap-0.5 text-black"
-            aria-label="LinkedIn do desenvolvedor"
-          >
-            LinkedIn
-          </a>
+        <div className="flex flex-col gap-2 pt-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+          <span>&copy; {new Date().getFullYear()} SPC. Todos os direitos reservados.</span>
+          <span className="text-slate-400">Feito com dedicação à catequese</span>
         </div>
-
       </div>
     </footer>
   );
-};
-
-function Footer() {
-  return (
-		<GlobalFooter systemVersion="1.1.0" />
-  );
 }
 
-export default Footer;
+export default function Footer() {
+  return <GlobalFooter />;
+}

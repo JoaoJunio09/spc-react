@@ -1,43 +1,38 @@
 import { useState } from "react";
-import { toast } from "react-toastify";
 import ConflictInTheDatabaseException from "../../../exceptions/database/ConflicInTheDatabaseException";
-import InternalServerError from "../../../exceptions/server/InternalServerError";
 import useMassService from "../../../hooks/useMassService";
 
 function useMass() {
-	const [error, setError] = useState<string | null>(null);
+	const [loading, setLoading] = useState(false);
 
 	const massService = useMassService();
 	
 	async function deleteMass(id: number, onSuccess: () => Promise<void>) {
 		try {
-			if (Number.isNaN(id) || id === 0) {
-				setError('ID inválido');
-				return;
-			}
+			setLoading(true);
 
-			setError(null);
+			if (!Number.isSafeInteger(id) || id <= 0) {
+				return 'ID de missa inválido.';
+			}
 
 			await massService.delete(id);
 			await onSuccess();
-			toast.success('Removido com sucesso');
+			return null;
 		}
 		catch (err) {
 			if (err instanceof ConflictInTheDatabaseException) {
-				toast.info(err.message);
+				return err.message;
 			}
-			else if (err instanceof InternalServerError) {
-				toast.error('Erro ao remover Missa');
-			}
-			else {
-				toast.error('Erro inesperado ao remover Missa');
-			}
+			return 'Não foi possível remover a missa. Tente novamente.';
+		}
+		finally {
+			setLoading(false);
 		}
 	}
 
 	return {
 		deleteMass,
-		error
+		loading,
 	}
 }
 

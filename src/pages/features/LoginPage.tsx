@@ -6,14 +6,13 @@ import PageError from "../../components/feedback/PageError";
 
 function LoginPage() {
 	const { auth, loadingAuth, authError } = useAuthContext();
-	const previewErrorPage = true; // Prévia temporária da tela de erro.
-
-	if (previewErrorPage || authError) {
-		return <PageError />;
-	}
 
 	if (loadingAuth) {
 		return <PageLoading />;
+	}
+
+	if (authError) {
+		return <PageError />;
 	}
 
 	if (auth) {
