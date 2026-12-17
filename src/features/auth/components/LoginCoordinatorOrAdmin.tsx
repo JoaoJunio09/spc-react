@@ -13,7 +13,7 @@ function LoginCoordinatorOrAdmin() {
 	}
 
 	return (
-		<form className="grid gap-5" onSubmit={handleSubmit}>
+		<form className="grid min-w-0 gap-4 sm:gap-5" onSubmit={handleSubmit}>
 			<div>
 				<label htmlFor="username" className="mb-2 block text-sm font-extrabold text-slate-800">
 					Usuário
@@ -36,7 +36,7 @@ function LoginCoordinatorOrAdmin() {
 				<label htmlFor="password" className="mb-2 block text-sm font-extrabold text-slate-800">
 					Senha
 				</label>
-				<div className="flex gap-2">
+				<div className="flex min-w-0 gap-2">
 					<input
 						type={showPassword ? 'text' : 'password'}
 						name="password"
@@ -45,7 +45,7 @@ function LoginCoordinatorOrAdmin() {
 						autoComplete="current-password"
 						value={authCoordinatorOrAdminData.password}
 						onChange={handleOnChange}
-						className="min-h-14 min-w-0 flex-1 rounded-lg border border-slate-400 bg-slate-50 px-4 py-3 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
+						className="min-h-14 w-full min-w-0 flex-1 rounded-lg border border-slate-400 bg-slate-50 px-3 py-3 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 sm:px-4"
 					/>
 					<button
 						type="button"

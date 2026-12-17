@@ -266,7 +266,7 @@ function Nav({
               ].join(' ')}
             >
               <UserRound className="w-5 h-5 shrink-0" aria-hidden="true" />
-              Perfil e configurações
+              Configurações
             </Link>
 
             <button
@@ -275,7 +275,7 @@ function Nav({
               className="min-h-12 px-4 rounded-xl flex items-center gap-3 text-base font-bold text-red-700 bg-red-50 border border-red-200 hover:bg-red-100 hover:border-red-300 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
             >
               <LogOut className="w-5 h-5 shrink-0" aria-hidden="true" />
-              Sair do sistema
+              Sair
             </button>
           </div>
         </div>

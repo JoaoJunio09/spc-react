@@ -192,7 +192,7 @@ function Header({ active }: HeaderProps) {
         title="Sair do sistema"
         description="Tem certeza que deseja sair da sua conta?"
         confirmText="Sim, sair"
-        cancelText="Continuar aqui"
+        cancelText="Cancelar"
         variant="danger"
         loading={isLoggingOut}
         closeOnConfirm={false}

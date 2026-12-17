@@ -9,6 +9,7 @@ import MassEditorPage from "../pages/features/MassEditorPage";
 import OfflinePresencePage from "../pages/features/OfflinePresencePage";
 import RegisterPresencePage from "../pages/features/RegisterPresencePage";
 import SettingsPage from "../pages/features/SettingsPage";
+import SecurityPage from "../pages/features/SecurityPage";
 import StepsAndCatechistsPage from "../pages/features/StepsAndCatechistsPage";
 import ConnectionStatusMonitor from "../features/offline/components/ConnectionStatusMonitor";
 
@@ -61,6 +62,7 @@ function ParishRoutes() {
 						<Route path="/presencas" element={<PresencesPage />} />
 						<Route path="/presencas/catequizando/:catechumenId" element={<IndividualPresencePage />} />
 						<Route path="/configuracoes" element={<SettingsPage />} />
+						<Route path="/configuracoes/seguranca" element={<SecurityPage />} />
 					</Route>
 					<Route path="*" element={<NotFoundPage />} />
 				</Routes>
