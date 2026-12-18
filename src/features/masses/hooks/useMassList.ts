@@ -17,7 +17,7 @@ export default function useMassList() {
   const [feedback, setFeedback] = useState<MassFeedback | null>(() =>
     (location.state as { massFeedback?: MassFeedback } | null)?.massFeedback ?? null
   );
-  const { masses, error: loadError, loadMasses } = useLoadMasses();
+  const { masses, initialLoading, error: loadError, loadMasses } = useLoadMasses();
   const { deleteMass, loading } = useMass();
   const filteredMasses = useMemo(() => {
     const terms = normalize(search).split(/\s+/).filter(Boolean);
@@ -60,6 +60,7 @@ export default function useMassList() {
 
   return {
     masses,
+    initialLoading,
     filteredMasses,
     search,
     setSearch,

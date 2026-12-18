@@ -117,6 +117,27 @@
 
 .missas-grid { display: grid; gap: 12px; }
 
+.missa-skeleton__date,
+.missa-skeleton__copy span,
+.missa-skeleton__actions span {
+  display: block;
+  border-radius: 9px;
+  background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+  background-size: 200% 100%;
+  animation: missa-shimmer 1.5s ease-in-out infinite;
+}
+
+.missa-skeleton__date { width: 62px; height: 62px; flex-shrink: 0; }
+.missa-skeleton__copy { display: grid; gap: 10px; flex: 1; }
+.missa-skeleton__title { width: min(70%, 240px); height: 17px; }
+.missa-skeleton__meta { width: min(90%, 320px); height: 13px; }
+.missa-skeleton__actions { display: flex; gap: 8px; }
+.missa-skeleton__actions span { width: 88px; height: 40px; }
+@keyframes missa-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .missa-skeleton__date, .missa-skeleton__copy span, .missa-skeleton__actions span { animation: none; }
+}
+
 .missa-card {
   display: flex;
   align-items: center;
@@ -210,6 +231,9 @@
 @media (min-width: 1024px) { .masses-container { padding-inline: 32px; } }
 
 @media (max-width: 720px) {
+  .missa-skeleton { flex-wrap: wrap; }
+  .missa-skeleton__actions { width: 100%; }
+  .missa-skeleton__actions span { flex: 1; }
   .masses-heading { align-items: stretch; flex-direction: column; }
   .masses-create { align-self: flex-start; }
   .masses-toolbar { align-items: stretch; flex-direction: column; }

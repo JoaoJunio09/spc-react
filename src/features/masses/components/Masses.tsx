@@ -5,11 +5,13 @@ import FeedbackMessage from '../../../components/feedback/FeedbackMessage';
 import ClientPagination from '../../../components/pagination/ClientPagination';
 import { UtilsDate } from '../../../utils/UtilsDate';
 import useMassList from '../hooks/useMassList';
+import MassCardSkeleton from './MassCardSkeleton';
 import '../styles/masses.css';
 
 export default function Masses() {
   const {
     filteredMasses,
+    initialLoading,
     search,
     setSearch,
     feedback,
@@ -65,7 +67,9 @@ export default function Masses() {
 									</div>
 								</div>
 
-								{filteredMasses.length === 0 ? (
+								{initialLoading ? (
+                    <MassCardSkeleton />
+                  ) : filteredMasses.length === 0 ? (
 									<div className="masses-empty">
 										<CalendarDays size={34} aria-hidden="true" />
 										<h3>{search ? 'Nenhuma missa encontrada' : 'Nenhuma missa registrada'}</h3>

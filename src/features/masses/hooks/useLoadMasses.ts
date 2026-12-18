@@ -4,6 +4,7 @@ import useMassService from "../../../hooks/useMassService";
 
 function useLoadMasses() {
 	const [masses, setMasses] = useState<MassResponse[]>([]);
+	const [initialLoading, setInitialLoading] = useState(true);
 	const [error, setError] 	= useState<string | null>(null);
 
 	const massService = useMassService();
@@ -21,10 +22,14 @@ function useLoadMasses() {
 		catch (err) {
 			setError('Erro ao carregar as Missas');
 		}
+		finally {
+			setInitialLoading(false);
+		}
 	}
 
 	return {
 		masses,
+		initialLoading,
 		error,
 		loadMasses
 	}
