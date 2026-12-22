@@ -32,7 +32,7 @@ export default function MassEditor({ mode }: Props) {
         <button type="button" className="mass-editor-back" onClick={cancel} disabled={saving}>
           <ArrowLeft size={18} aria-hidden="true" /> Voltar para missas
         </button>
-        <header className="mass-editor-intro page-heading">
+        <header className="mass-editor-intro">
           <h1>{mode === 'create' ? 'Registrar missas' : 'Editar missa'}</h1>
           <p>
             {mode === 'create'

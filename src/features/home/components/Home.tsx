@@ -34,7 +34,7 @@ const BannerWelcome = ({
 
   return (
     <section className="mb-10 bg-gradient-to-r from-amber-500 to-orange-600 rounded-2.5xl p-6 sm:p-8 md:p-10 text-white shadow-lg shadow-amber-500/10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-      <div className="page-heading space-y-2">
+      <div className="page-heading space-y-2 text-left">
         <div className="inline-flex items-center gap-1.5 bg-white/20 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
           {communityOrParish}
         </div>

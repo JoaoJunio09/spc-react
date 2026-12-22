@@ -61,17 +61,13 @@
     overflow: hidden;
   }
 }
-/* Page titles and their descriptions */
-.page-heading, .page-intro { text-align: center; }
-.page-heading { width: 100%; }
-.page-heading h1, .page-heading h2 { justify-content: center; }
-.page-heading > p, .page-intro > p { margin-inline: auto; }
-.masses-heading { flex-direction: column; align-items: center; }
-.pa-page-heading { flex-direction: column; align-items: center; text-align: center; }
-.pa-page-heading p { margin-inline: auto; }
-.pa-hero-top { text-align: center; }
-
-.masses-page .masses-heading { flex-direction: column; align-items: center; }
-.pa-app .pa-page-heading { flex-direction: column; align-items: center; text-align: center; }
-.pa-app .pa-page-heading p { margin-inline: auto; }
-.pa-app .pa-hero-top { text-align: center; }
+/* Main page headings on mobile */
+@media (max-width: 767px) {
+  .page-heading { width: 100%; text-align: center; }
+  .page-heading h1, .page-heading h2 { justify-content: center; }
+  .page-heading > p { margin-inline: auto; }
+  .masses-page .masses-heading { flex-direction: column; align-items: center; }
+  .pa-app .pa-page-heading { flex-direction: column; align-items: center; text-align: center; }
+  .pa-app .pa-page-heading p { margin-inline: auto; }
+  .pa-app .pa-hero-top { text-align: center; }
+}

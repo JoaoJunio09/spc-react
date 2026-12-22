@@ -106,7 +106,7 @@ function RegisterPresence() {
 
 	return (
 		<main className="register-presence-container">
-			<section className="page-intro">
+			<section className="page-intro page-heading">
 				<h2>Registrar Presença na Missa</h2>
 				<p>Pesquise um catequizando específico.</p>
 			</section>

@@ -5,15 +5,15 @@ function OfflineLanding() {
 	return (
 		<main className="mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
 			<div className="grid w-full overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5 lg:grid-cols-[1.15fr_0.85fr]">
-				<section className="p-7 text-center sm:p-10 lg:p-14" aria-labelledby="offline-title">
-					<div className="mx-auto mb-8 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 text-amber-800" aria-hidden="true">
+				<section className="p-7 sm:p-10 lg:p-14" aria-labelledby="offline-title">
+					<div className="mb-8 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 text-amber-800" aria-hidden="true">
 						<WifiOff className="h-8 w-8" />
 					</div>
 					<span className="text-sm font-bold uppercase tracking-wider text-amber-800">SPC · Modo offline</span>
-					<h1 id="offline-title" className="mx-auto mt-3 max-w-xl text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl">
+					<h1 id="offline-title" className="mt-3 max-w-xl text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl">
 						Você pode continuar sem conexão
 					</h1>
-					<p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
+					<p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
 						O registro de presenças offline está disponível quando você precisar. Se não for registrar agora, pode permanecer nesta página e iniciar mais tarde.
 					</p>
 					<Link

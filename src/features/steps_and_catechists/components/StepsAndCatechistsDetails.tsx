@@ -54,7 +54,7 @@ export default function StepsAndCatechistsDetails({ kind }: { kind: "step" | "ca
       {!query.isPending && !query.isError && !step && !catechist &&
         <p className="sc-state">{kind === "step" ? "Turma não encontrada." : "Catequista não encontrado."}</p>}
       {step && <>
-        <header className="sc-intro page-heading"><h1>{FormatStep.format(step.stepName)}</h1><p>Detalhes da turma</p></header>
+        <header className="sc-intro"><h1>{FormatStep.format(step.stepName)}</h1><p>Detalhes da turma</p></header>
         <section className="sc-detail-panel">
           <h2>Informações da turma</h2>
           <dl className="sc-fields">
@@ -68,7 +68,7 @@ export default function StepsAndCatechistsDetails({ kind }: { kind: "step" | "ca
         <StepStudents key={step.id} id={step.id} />
       </>}
       {catechist && <>
-        <header className="sc-intro page-heading"><h1>{catechist.firstName} {catechist.lastName}</h1><p>Detalhes do catequista</p></header>
+        <header className="sc-intro"><h1>{catechist.firstName} {catechist.lastName}</h1><p>Detalhes do catequista</p></header>
         <section className="sc-detail-panel">
           <h2>Informações</h2>
           <dl className="sc-fields">
