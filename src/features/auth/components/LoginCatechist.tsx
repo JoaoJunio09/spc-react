@@ -1,5 +1,4 @@
 import FeedbackMessage from '../../../components/feedback/FeedbackMessage';
-import RetryButton from '../../../components/feedback/RetryButton';
 import useAuth from '../hooks/useAuth';
 import LoginSelect from './LoginSelect';
 
@@ -45,10 +44,8 @@ function LoginCatechist() {
       />
 
       {error && (
-        <div className="grid gap-2">
-          <FeedbackMessage variant="error" role="alert" title="Não foi possível entrar" message={error} />
-          <RetryButton onRetry={() => void signInCatechist()} disabled={loading} />
-        </div>
+        <FeedbackMessage variant="error" role="alert" title="Não foi possível entrar"
+          message={error} onRetry={() => void signInCatechist()} retrying={loading} />
       )}
 
       <button

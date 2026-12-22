@@ -7,7 +7,7 @@ import type { CommunityOrParish } from '../../../enums/CommunityOrParish';
 import NotificationDrawer from '../../../features/notifications/components/NotificationDrawer';
 import useNotifications from '../../../features/notifications/hooks/useNotifications';
 import Nav, { DesktopNav } from '../nav';
-import { toast } from 'react-toastify';
+import { notifyFeedback } from '../../feedback/FeedbackMessage/notifyFeedback';
 import axios from 'axios';
 import ConfirmDialog from '../../feedback/ConfirmDialog/ConfirmDialog';
 
@@ -67,9 +67,11 @@ function Header({ active }: HeaderProps) {
     catch(err) {
       if (axios.isCancel(err)) return;
 
-      toast.error(
-        'Não foi possível confirmar a saída. Verifique sua conexão e tente novamente.'
-      );
+      notifyFeedback({
+        variant: 'error',
+        title: 'Erro ao sair',
+        message: 'Não foi possível confirmar a saída. Verifique sua conexão e tente novamente.'
+      });
     }
     finally {
       setIsLoggingOut(false);

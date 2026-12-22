@@ -1,7 +1,7 @@
 import { Trash2, Upload, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { toast } from "react-toastify";
+import { notifyFeedback } from "../../../components/feedback/FeedbackMessage/notifyFeedback";
 import InfoDialog from "../../../components/feedback/InfoDialog";
 import { useAuthContext } from "../../../context/authContextValue";
 import ConflictInTheDatabaseException from "../../../exceptions/database/ConflicInTheDatabaseException";
@@ -25,14 +25,16 @@ function SkeletonBlock({ className = "" }: { className?: string }) {
   return <div className={`animate-pulse rounded-lg bg-slate-200 ${className}`} />;
 }
 
-function RetroactivePresenceModal({
-  open,
+function RetroactivePresenceModal(props: RetroactivePresenceModalProps) {
+  if (!props.open || !props.catechumen) return null;
+  return <RetroactivePresenceContent {...props} catechumen={props.catechumen} />;
+}
+
+function RetroactivePresenceContent({
   loading = false,
   catechumen,
   onClose
-}: RetroactivePresenceModalProps) {
-  if (!open) return null;
-	if (!catechumen) return null;
+}: Omit<RetroactivePresenceModalProps, "catechumen"> & { catechumen: CatechumenResponse }) {
 
 	const {
 		justification,
@@ -64,17 +66,17 @@ function RetroactivePresenceModal({
 
 	async function handleConfirm() {
 		if (!massId || !catechumen) {
-			toast.error('Dados inválidos para registrar a presença');
+			notifyFeedback({ variant: 'error', title: 'Dados inválidos', message: 'Dados inválidos para registrar a presença.' });
 			return;
 		}
 
 		if (!justification) {
-			toast.info('Coloque uma justificativa');
+			notifyFeedback({ variant: 'info', title: 'Justificativa necessária', message: 'Informe uma justificativa.' });
 			return;
 		}
 
 		if (!username) {
-			toast.error('Usuário não definido');
+			notifyFeedback({ variant: 'error', title: 'Usuário não definido', message: 'Não foi possível identificar o usuário.' });
 			return;
 		}
 

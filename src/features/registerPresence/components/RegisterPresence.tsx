@@ -1,6 +1,7 @@
 import { Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { toast } from 'react-toastify';
+import FeedbackMessage from '../../../components/feedback/FeedbackMessage';
+import { notifyFeedback } from '../../../components/feedback/FeedbackMessage/notifyFeedback';
 import ConfirmDialog from '../../../components/feedback/ConfirmDialog/ConfirmDialog';
 import type { CatechumenResponse } from '../../../data/catechumen/CatechumenResponse';
 import useLoadSteps from '../hooks/useLoadSteps';
@@ -44,22 +45,6 @@ function RegisterPresence() {
 		checkExistingsPresences();
 	}, []);
 
-	useEffect(() => {
-		if (loadingSteps) {
-			toast.loading('Carregando as Etapas');
-		} else {
-			toast.dismiss();
-		}
-
-		if (errorLoadSteps) {
-			toast.error(errorLoadSteps);
-		}
-
-		if (error) {
-			toast.error(error.message);
-		}
-	}, [errorLoadSteps, loadingSteps, error]);
-
 	function handleSearchCatechumens(fullName: string) {
 		search(fullName);
 	}
@@ -77,7 +62,7 @@ function RegisterPresence() {
 
 	function handleReview() {
 		if (countSelected === 0) {
-			toast.info('Marque no mínimo 1 catequizando');
+			notifyFeedback({ variant: 'info', title: 'Seleção necessária', message: 'Marque no mínimo 1 catequizando.' });
 			return;
 		}
 
@@ -110,6 +95,9 @@ function RegisterPresence() {
 				<h2>Registrar Presença na Missa</h2>
 				<p>Pesquise um catequizando específico.</p>
 			</section>
+      {loadingSteps && <FeedbackMessage variant="info" title="Carregando" message="Carregando as etapas…" />}
+      {errorLoadSteps && <FeedbackMessage variant="error" role="alert" title="Erro ao carregar etapas" message={errorLoadSteps} />}
+      {error && <FeedbackMessage variant="error" role="alert" title="Erro ao registrar presença" message={error.message} />}
 
 			<section className="search-section">
 				<div className="search-container">

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import FeedbackMessage from '../../../components/feedback/FeedbackMessage';
-import RetryButton from '../../../components/feedback/RetryButton';
 import useAuth from '../hooks/useAuth';
 
 function LoginCoordinatorOrAdmin() {
@@ -59,10 +58,8 @@ function LoginCoordinatorOrAdmin() {
 			</div>
 
 			{error && (
-				<div className="grid gap-2">
-					<FeedbackMessage variant="error" role="alert" title="Não foi possível entrar" message={error} />
-					<RetryButton onRetry={() => void signIn()} disabled={loading} />
-				</div>
+				<FeedbackMessage variant="error" role="alert" title="Não foi possível entrar"
+          message={error} onRetry={() => void signIn()} retrying={loading} />
 			)}
 
 			<button

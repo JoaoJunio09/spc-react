@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { toast } from "react-toastify";
 import { useAuthContext } from "../../../context/authContextValue";
 import type { AccountCredentials } from "../../../data/auth/AccountCredentials";
 import type { CatechistCredentials } from "../../../data/auth/CatechistCredentials";
@@ -81,7 +80,6 @@ function useAuth({ loadCatechistOptions = false } = {}) {
 
 		try {
 			await login(credentials);
-			toast.dismiss();
 		}
 		catch (err) {
 			if (axios.isCancel(err)) return;
@@ -125,7 +123,6 @@ function useAuth({ loadCatechistOptions = false } = {}) {
 				catechists.find(catechist => catechist.id === credentials.catechistId)
 			);
 
-			toast.dismiss();
 		}
 		catch (err) {
 			if (axios.isCancel(err)) return;

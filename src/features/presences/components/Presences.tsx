@@ -2,7 +2,7 @@ import {
   ChevronDown
 } from 'lucide-react';
 import { useEffect } from 'react';
-import { toast } from 'react-toastify';
+import FeedbackMessage from '../../../components/feedback/FeedbackMessage';
 import type { LiturgicalCalendarResponse } from '../../../data/liturgicalCalendar/LiturgicalCalendarResponse';
 import useLiturgicalCalendar from '../hooks/useLiturgicalCalender';
 import usePresences from '../hooks/usePresences';
@@ -12,7 +12,7 @@ import TopProgressBar from '../../../components/feedback/TopProgressBar';
 import EmptyState from './EmptyState';
 
 function Presences() {
-	const { liturgicalCalendars, loading: loadingLiturgicalCalendar, error: errorLiturgicalCalendar } = useLiturgicalCalendar();
+	const { liturgicalCalendars, error: errorLiturgicalCalendar } = useLiturgicalCalendar();
 	const {
     masses,
     presences,
@@ -36,14 +36,7 @@ function Presences() {
       checkCatechumens();
     }
 
-		if (errorLiturgicalCalendar) {
-			toast.error('Erro ao carregar as missas do calendário litúrgico');
-		}
-
-    if (errorPresences) {
-			toast.error('Erro ao carregar as presenças');
-		}
-	}, [loadingLiturgicalCalendar, errorLiturgicalCalendar, errorPresences, titleLiturgicalCalendar, checkCatechumensPresentByMass]);
+	}, [titleLiturgicalCalendar, checkCatechumensPresentByMass]);
 
 	function handleFilterMasses(e: React.ChangeEvent<HTMLSelectElement>) {
 		filterMasses(e.target.value);
@@ -55,6 +48,14 @@ function Presences() {
     <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-x-hidden">
       {loadingPresences && (
         <TopProgressBar />
+      )}
+      {errorLiturgicalCalendar && (
+        <FeedbackMessage variant="error" role="alert" title="Erro ao carregar"
+          message="Não foi possível carregar as missas do calendário litúrgico." />
+      )}
+      {errorPresences && (
+        <FeedbackMessage variant="error" role="alert" title="Erro ao carregar"
+          message="Não foi possível carregar as presenças." />
       )}
 
       <section className="mt-10 mb-10">

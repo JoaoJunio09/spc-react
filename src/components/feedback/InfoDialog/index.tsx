@@ -1,15 +1,13 @@
-import * as Dialog from "@radix-ui/react-dialog";
-import { useNavigate } from "react-router-dom";
-
-import "./index.css";
-
-type InfoDialogVariant = "success" | "error" | "info" | "warning";
+import * as Dialog from '@radix-ui/react-dialog';
+import { useNavigate } from 'react-router-dom';
+import FeedbackMessage, { type FeedbackVariant } from '../FeedbackMessage';
+import './index.css';
 
 type InfoDialogProps = {
   open: boolean;
   title: string;
   description: string;
-  variant?: InfoDialogVariant;
+  variant?: FeedbackVariant;
   buttonText?: string;
   path?: string;
   onOpenChange: (open: boolean) => void;
@@ -20,13 +18,12 @@ function InfoDialog({
   open,
   title,
   description,
-  variant = "info",
-  buttonText = "Entendi",
+  variant = 'info',
+  buttonText = 'Entendi',
   path = '/inicio',
   onOpenChange,
-  onClose,
+  onClose
 }: InfoDialogProps) {
-
   const navigate = useNavigate();
 
   function handleClose() {
@@ -39,32 +36,12 @@ function InfoDialog({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="spc-info-dialog__overlay" />
-
-        <Dialog.Content className={`spc-info-dialog__content spc-info-dialog__content--${variant}`}>
-          <div className={`spc-info-dialog__accent spc-info-dialog__accent--${variant}`} />
-
-          <div className="spc-info-dialog__header">
-            <div className={`spc-info-dialog__icon spc-info-dialog__icon--${variant}`}>
-              i
-            </div>
-
-            <div className="spc-info-dialog__heading">
-              <Dialog.Title className="spc-info-dialog__title">
-                {title}
-              </Dialog.Title>
-
-              <Dialog.Description className="spc-info-dialog__description">
-                {description}
-              </Dialog.Description>
-            </div>
-          </div>
-
+        <Dialog.Content className="spc-info-dialog__content">
+          <Dialog.Title className="sr-only">{title}</Dialog.Title>
+          <Dialog.Description className="sr-only">{description}</Dialog.Description>
+          <FeedbackMessage variant={variant} title={title} message={description} />
           <div className="spc-info-dialog__actions">
-            <button
-              type="button"
-              className={`spc-info-dialog__button spc-info-dialog__button--${variant}`}
-              onClick={handleClose}
-            >
+            <button type="button" className="spc-info-dialog__button" onClick={handleClose}>
               {buttonText}
             </button>
           </div>
