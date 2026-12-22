@@ -13,8 +13,8 @@ function Apresentation({
 	stepName
 }: ApresentationProps) {
   return (
-    <div className="mb-8 md:flex md:items-center md:justify-between">
-      <div className="max-w-xl flex flex-col items-center md:items-start">
+    <div className="mb-8 flex flex-col items-center gap-3">
+      <div className="page-heading flex flex-col items-center">
         <h1 className="mb-2 text-2xl md:mb-0 sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
 					{title}
         </h1>

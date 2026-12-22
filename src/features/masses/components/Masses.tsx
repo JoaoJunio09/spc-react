@@ -26,7 +26,7 @@ export default function Masses() {
     <main className="masses-page">
       <div className="masses-container">
         <header className="masses-heading">
-          <div>
+          <div className="page-heading">
             <h1>Gerenciamento de Missas</h1>
             <p>Organize as celebrações que aparecem no calendário do sistema.</p>
           </div>

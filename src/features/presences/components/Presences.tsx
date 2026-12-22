@@ -59,7 +59,7 @@ function Presences() {
 
       <section className="mt-10 mb-10">
         <div className="md:flex md:items-center md:justify-between">
-          <div className="max-w-xl flex flex-col items-center md:items-start">
+          <div className="page-heading flex flex-col items-center">
             <h1 className="mb-2 text-2xl md:mb-0 sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
               Histórico de Presenças
             </h1>

@@ -1,47 +1,19 @@
-import { useEffect, useState } from "react";
-import type { CatechistResponse } from "../../../data/catechist/CatechistResponse";
-import type { StepResponse } from "../../../data/step/StepResponse";
-import InternalServerError from "../../../exceptions/server/InternalServerError";
+import { useQuery } from "@tanstack/react-query";
 import useCatechistService from "../../../hooks/useCatechistService";
 import useStepService from "../../../hooks/useStepService";
 
 function useStepsAndCatechists() {
-	const [catechists, setCatechists] = useState<CatechistResponse[] | []>();
-	const [steps, setSteps] 				 	= useState<StepResponse[] | []>([]);
-	const [error, setError] 				 	= useState<string | null>(null);
-
-	const catechistService = useCatechistService();
-	const stepService = useStepService();
-
-	useEffect(() => {
-		loadStepsAndCatechists();
-	}, []);
-
-	async function loadStepsAndCatechists() {
-		try {
-			setError(null);
-
-			const dataCatechists = await catechistService.getAll({});
-			const dataSteps = await stepService.getAll({});
-
-			setCatechists(dataCatechists);
-			setSteps(dataSteps);
-		}
-		catch (err) {
-			if (err instanceof InternalServerError) {
-				setError(err.message)
-			}
-			else {
-				setError('Erro inesperado - Servidor Indísponivel')
-			}
-		}
-	}
-
-	return {
-		catechists,
-		steps,
-		error
-	}
+  const catechistService = useCatechistService();
+  const stepService = useStepService();
+  const catechists = useQuery({
+    queryKey: ["steps-and-catechists", "catechists"],
+    queryFn: () => catechistService.getAll({})
+  });
+  const steps = useQuery({
+    queryKey: ["steps-and-catechists", "steps"],
+    queryFn: () => stepService.getAll({})
+  });
+  return { catechists, steps };
 }
 
 export default useStepsAndCatechists;

@@ -39,7 +39,7 @@ export default function Settings({ security = false }: { security?: boolean }) {
   return (
     <main className="account-settings">
       <div className="account-settings__shell">
-        <header><h1>Configurações</h1><p>Gerencie sua conta e seu acesso.</p></header>
+        <header className="page-heading"><h1>Configurações</h1><p>Gerencie sua conta e seu acesso.</p></header>
         <div className="account-settings__layout">
           <nav aria-label="Configurações da conta" className="account-settings__nav">
             <NavLink to="/configuracoes" end><CircleUserRound size={19} /> Geral da conta</NavLink>

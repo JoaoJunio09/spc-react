@@ -68,7 +68,7 @@ const Apresentation = ({ onGenerateReport, isReportReady }: ApresentationProps) 
             </Link>
           </button>
           
-          <div className="text-left">
+          <div className="page-heading">
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2.5">
               Histórico de Frequência
             </h1>

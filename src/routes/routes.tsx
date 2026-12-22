@@ -11,6 +11,7 @@ import RegisterPresencePage from "../pages/features/RegisterPresencePage";
 import SettingsPage from "../pages/features/SettingsPage";
 import SecurityPage from "../pages/features/SecurityPage";
 import StepsAndCatechistsPage from "../pages/features/StepsAndCatechistsPage";
+import StepsAndCatechistsDetailsPage from "../pages/features/StepsAndCatechistsDetailsPage";
 import ConnectionStatusMonitor from "../features/offline/components/ConnectionStatusMonitor";
 
 import { AuthProvider } from "../context/AuthContext";
@@ -45,6 +46,8 @@ function ParishRoutes() {
 					
 					<Route element={<ProtectedRoute roles={['ROLE_COORDINATOR', 'ROLE_ADMIN', 'ROLE_PRIEST']} />}>
 						<Route path="/etapas-e-catequistas" element={<StepsAndCatechistsPage />} />
+						<Route path="/etapas-e-catequistas/turmas/:id" element={<StepsAndCatechistsDetailsPage kind="step" />} />
+						<Route path="/etapas-e-catequistas/catequistas/:id" element={<StepsAndCatechistsDetailsPage kind="catechist" />} />
 						<Route path="/missas" element={<MassesPage />} />
 						<Route path="/missas/criar" element={<MassEditorPage mode="create" />} />
 						<Route path="/missas/editar" element={<MassEditorPage mode="edit" />} />

@@ -42,7 +42,7 @@ function Login() {
           </header>
 
           <div className="grid items-stretch lg:min-h-[535px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-            <div className="flex flex-col justify-center border-b border-[#fef3c7] bg-[#fffbeb] px-5 py-5 sm:px-10 sm:py-9 lg:border-r lg:border-b-0 lg:px-12 lg:py-16">
+            <div className="flex flex-col items-center justify-center border-b border-[#fef3c7] bg-[#fffbeb] px-5 py-5 text-center sm:px-10 sm:py-9 lg:border-r lg:border-b-0 lg:px-12 lg:py-16">
               <div className="mb-3 h-1 w-12 rounded-full bg-[#f59e0b] lg:mb-7" aria-hidden="true" />
               <p className="mb-3 text-sm font-bold tracking-[0.14em] text-[#92400e] uppercase">Área de acesso</p>
               <h1 className="max-w-md text-2xl leading-[1.12] font-bold tracking-tight text-[#92400e] sm:text-4xl lg:text-5xl">
@@ -59,7 +59,7 @@ function Login() {
                   ref={accessHeadingRef}
                   id="access-title"
                   tabIndex={-1}
-                  className="text-2xl leading-tight font-bold tracking-tight text-[#92400e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#92400e] sm:text-3xl"
+                  className="text-center text-2xl leading-tight font-bold tracking-tight text-[#92400e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#92400e] sm:text-3xl"
                 >
                   {profile ? accessTitles[profile] : 'Como deseja entrar?'}
                 </h2>

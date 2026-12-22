@@ -31,13 +31,13 @@ function FeedbackPage({ icon: Icon, eyebrow, title, description, action, guidanc
 				<div className="pointer-events-none absolute -bottom-32 -left-24 h-80 w-80 rounded-full bg-orange-100/50 blur-3xl" aria-hidden="true" />
 
 				<div className="relative mx-auto grid w-full max-w-6xl flex-1 items-center gap-12 px-6 py-16 sm:px-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.8fr)] lg:gap-20 lg:px-16">
-					<section aria-labelledby="feedback-page-title">
-						<div className="mb-8 flex h-20 w-20 items-center justify-center rounded-3xl bg-amber-100 text-amber-700 ring-8 ring-amber-100/40" aria-hidden="true">
+					<section className="text-center" aria-labelledby="feedback-page-title">
+						<div className="mx-auto mb-8 flex h-20 w-20 items-center justify-center rounded-3xl bg-amber-100 text-amber-700 ring-8 ring-amber-100/40" aria-hidden="true">
 							<Icon className="h-10 w-10" strokeWidth={1.75} />
 						</div>
 						<p className="mb-4 text-sm font-semibold uppercase tracking-[0.2em] text-amber-700">{eyebrow}</p>
-						<h1 id="feedback-page-title" className="max-w-2xl text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">{title}</h1>
-						<p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">{description}</p>
+						<h1 id="feedback-page-title" className="mx-auto max-w-2xl text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">{title}</h1>
+						<p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-slate-600">{description}</p>
 						<div className="mt-9">{action}</div>
 					</section>
 
