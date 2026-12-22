@@ -9,7 +9,7 @@
 .sc-intro p { margin-top: 8px; color: #475569; }
 .sc-section { margin-top: 32px; }
 .sc-section-heading { margin-bottom: 16px; }
-.sc-section-heading h2, .sc-detail-panel h2 { font-size: 1.25rem; font-weight: 800; color: #0f172a; }
+.sc-section-heading h2, .sc-detail-panel h1 { font-size: 1.25rem; font-weight: 800; color: #0f172a; }
 .sc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
 .sc-card, .sc-detail-panel, .sc-student {
   background: white;

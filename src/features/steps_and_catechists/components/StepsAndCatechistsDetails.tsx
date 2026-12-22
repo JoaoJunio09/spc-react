@@ -54,10 +54,10 @@ export default function StepsAndCatechistsDetails({ kind }: { kind: "step" | "ca
       {!query.isPending && !query.isError && !step && !catechist &&
         <p className="sc-state">{kind === "step" ? "Turma não encontrada." : "Catequista não encontrado."}</p>}
       {step && <>
-        <header className="sc-intro"><h1>{FormatStep.format(step.stepName)}</h1><p>Detalhes da turma</p></header>
         <section className="sc-detail-panel">
-          <h2>Informações da turma</h2>
+          <h1>Informações da turma</h1>
           <dl className="sc-fields">
+            <div><dt>Turma</dt><dd>{FormatStep.format(step.stepName)}</dd></div>
             <div><dt>Comunidade ou paróquia</dt><dd>{unitName(step.communityOrParish)}</dd></div>
           </dl>
           <h3 className="sc-subheading">Responsáveis</h3>
@@ -68,9 +68,8 @@ export default function StepsAndCatechistsDetails({ kind }: { kind: "step" | "ca
         <StepStudents key={step.id} id={step.id} />
       </>}
       {catechist && <>
-        <header className="sc-intro"><h1>{catechist.firstName} {catechist.lastName}</h1><p>Detalhes do catequista</p></header>
         <section className="sc-detail-panel">
-          <h2>Informações</h2>
+          <h1>Informações do catequista</h1>
           <dl className="sc-fields">
             <div><dt>Nome</dt><dd>{catechist.firstName} {catechist.lastName}</dd></div>
             <div><dt>Turma</dt><dd>{catechist.step ? FormatStep.format(catechist.step.stepName) : "Sem turma vinculada"}</dd></div>
