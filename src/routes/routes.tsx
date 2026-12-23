@@ -27,6 +27,7 @@ import ReleasesPage from "../pages/release/ReleasesPage";
 import ProtectedRoute from "./ProtectedRoute";
 import ScrollToTop from "./ScrollToTop";
 import PlatformAdmin from "../features/platform/components/PlatformAdmin";
+import QuickActions from "../features/quickActions/components/QuickActions";
 
 function ParishRoutes() {
 	return (
@@ -34,6 +35,7 @@ function ParishRoutes() {
 			<PresenceProvider>
 				<ConnectionStatusMonitor />
 				<ScrollToTop />
+				<QuickActions />
 				<Routes>
 					<Route path="/releases" element={<ReleasesPage />} />
 					<Route path="/releases/1.0.0" element={<ReleaseV1Page />} />
