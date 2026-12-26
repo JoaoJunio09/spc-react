@@ -1,11 +1,13 @@
 import {
   AlertTriangle,
-  ArrowLeft
+  ArrowLeft,
+  ArrowDownUp
 } from 'lucide-react';
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useReactToPrint } from 'react-to-print';
 import TopProgressBar from '../../../components/feedback/TopProgressBar';
+import { LITURGICAL_YEARS, type LiturgicalYear } from '../../../data/liturgicalCalendar/liturgicalYear';
 import useInvidualPresence from '../hooks/useInvidualPresence';
 import CatechumenCard from './CatechumenCard';
 import CatechumenNotFound from './CatechumenNotFound';
@@ -112,74 +114,69 @@ const Apresentation = ({ onGenerateReport, isReportReady }: ApresentationProps) 
 }
 
 type FiltersProps = {
-  activeFilter: string,
-  filter: (filter: 'presents' | 'absents' | 'all') => void
-}
+  activeFilter: 'all' | 'presents' | 'absents';
+  filter: (value: 'all' | 'presents' | 'absents') => void;
+  selectedYear: LiturgicalYear;
+  setSelectedYear: (year: LiturgicalYear) => void;
+  descending: boolean;
+  invertOrder: () => void;
+};
 
-const Filters = ({
-  activeFilter,
-  filter
-}: FiltersProps) => {
-  return (
-    <section className="mb-8 text-left bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex flex-col">
-          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Filtrar Histórico</span>
-          <h3 className="text-base font-extrabold text-slate-950 tracking-tight">Participação</h3>
-        </div>
-        
-        {/* Segmented Control Moderno */}
-        <div className="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/40 w-full sm:w-auto">
-          <button 
-            onClick={() => filter('all')}
-            className={`cursor-pointer border-none flex-1 sm:flex-initial text-center py-2 px-5 rounded-lg text-xs font-bold tracking-wide transition-all duration-200 ${
-              activeFilter === 'all' 
-                ? 'bg-white text-slate-900 shadow-sm border border-slate-200/30' 
-                : 'text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            Todos
+const Filters = ({ activeFilter, filter, selectedYear, setSelectedYear, descending, invertOrder }: FiltersProps) => (
+  <section className="mb-8 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm" aria-label="Filtros do histórico">
+    <div className="flex flex-wrap items-end gap-4">
+      <label className="flex min-w-36 flex-col gap-2 text-sm font-bold text-slate-700">
+        Ano litúrgico
+        <select value={selectedYear} onChange={event => setSelectedYear(event.target.value as LiturgicalYear)}
+          className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 font-semibold focus-visible:outline-2 focus-visible:outline-amber-600">
+          {LITURGICAL_YEARS.map(year => <option key={year} value={year}>Ano {year}</option>)}
+        </select>
+      </label>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Participação">
+        {([
+          ['all', 'Todos'],
+          ['presents', 'Presentes'],
+          ['absents', 'Ausentes'],
+        ] as const).map(([value, label]) => (
+          <button key={value} type="button" aria-pressed={activeFilter === value}
+            onClick={() => filter(value)}
+            className={`min-h-11 rounded-xl border px-4 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-amber-600 ${activeFilter === value
+              ? value === 'presents' ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
+                : value === 'absents' ? 'border-rose-600 bg-rose-50 text-rose-800'
+                : 'border-amber-600 bg-amber-50 text-amber-900'
+              : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'}`}>
+            {label}
           </button>
-          <button 
-            onClick={() => filter('presents')}
-            className={`cursor-pointer border-none flex-1 sm:flex-initial text-center py-2 px-5 rounded-lg text-xs font-bold tracking-wide transition-all duration-200 ${
-              activeFilter === 'presents' 
-                ? 'bg-white text-emerald-700 shadow-sm border border-slate-200/30' 
-                : 'text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            Presentes
-          </button>
-          <button 
-            onClick={() => filter('absents')}
-            className={`cursor-pointer border-none flex-1 sm:flex-initial text-center py-2 px-5 rounded-lg text-xs font-bold tracking-wide transition-all duration-200 ${
-              activeFilter === 'absents' 
-                ? 'bg-white text-rose-700 shadow-sm border border-slate-200/30' 
-                : 'text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            Ausentes
-          </button>
-        </div>
+        ))}
       </div>
-    </section>
-  )
-}
+      <button type="button" onClick={invertOrder}
+        aria-label={descending ? 'Ordenar das mais antigas para as mais recentes' : 'Ordenar das mais recentes para as mais antigas'}
+        className="flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 px-4 text-sm font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-amber-600">
+        <ArrowDownUp size={17} aria-hidden="true" />
+        {descending ? 'Mais recentes' : 'Mais antigas'}
+      </button>
+    </div>
+  </section>
+);
 
 function IndividualPresence() {
   const {
-    presences,
-    masses,
     catechumen,
     onRetry,
     retrying,
     filter,
     activeFilter,
+    selectedYear,
+    setSelectedYear,
+    descending,
+    invertOrder,
     history,
     filteredHistory,
     error,
     loading
   } = useInvidualPresence();
+  const presentCount = history.filter(record => record.status === 'present').length;
+  const attendanceRate = history.length ? Math.round(presentCount * 100 / history.length) : 0;
 
   const reportRef = useRef<HTMLDivElement>(null);
 
@@ -212,11 +209,13 @@ function IndividualPresence() {
 
             <CatechumenCard
               catechumen={catechumen}
-              presences={presences.length}
-              massesOccurred={masses.length}
+              presences={presentCount}
+              massesOccurred={history.length}
+              attendanceRate={attendanceRate}
             />
 
-            <Filters activeFilter={activeFilter} filter={filter} />
+            <Filters activeFilter={activeFilter} filter={filter} selectedYear={selectedYear}
+              setSelectedYear={setSelectedYear} descending={descending} invertOrder={invertOrder} />
 
             <TimeLine filteredHistory={filteredHistory} activeFilter={activeFilter} />
           </section>

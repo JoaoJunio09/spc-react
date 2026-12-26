@@ -15,11 +15,13 @@ class PresenceService {
 
 	public async getAll(params: ParamsPresenceAPI) {
 		try {
+			const { signal, ...queryParams } = params;
 			const response = await api.get<PresenceResponse[]>(this.BASE_URL, {
 				headers: {
 					'Content-Type': 'application/json'
 				},
-				params
+				params: queryParams,
+				signal
 			});
 
 			if (response.status === 500) {

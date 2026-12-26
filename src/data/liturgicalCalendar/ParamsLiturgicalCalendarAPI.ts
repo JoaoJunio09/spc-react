@@ -1,3 +1,6 @@
+import type { LiturgicalYear } from './liturgicalYear';
+
 export interface ParamsLiturgicalCalendarAPI {
-	title?: string
+	title?: string,
+	yearLiturgicalCalendar?: LiturgicalYear
 }

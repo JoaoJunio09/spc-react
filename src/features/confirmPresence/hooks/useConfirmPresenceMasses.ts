@@ -32,6 +32,8 @@ function useConfirmPresenceMasses(enabled: boolean) {
 		.sort((a, b) => a.dateTime.localeCompare(b.dateTime))
 		.map(mass => ({
 			massId: mass.id,
+			liturgicalCalendarId: mass.massOfLiturgicalCalendar.id,
+			yearLiturgicalCalendar: mass.massOfLiturgicalCalendar.yearLiturgicalCalendar,
 			title: mass.title,
 			massDate: `${mass.dateTime.slice(8, 10)} de ${UtilsDate.returnsMonthAsAString(mass.dateTime.slice(5, 7))}`,
 			massDateTime: mass.dateTime,

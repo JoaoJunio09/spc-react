@@ -10,6 +10,8 @@ type UseLoadEventProps = {
 
 export type Event = {
 	massId?: number,
+	liturgicalCalendarId?: number,
+	yearLiturgicalCalendar?: import('../../../data/liturgicalCalendar/liturgicalYear').LiturgicalYear,
 	massDate?: string,
 	massDateTime?: string,
 	massLocation?: string,
@@ -49,6 +51,8 @@ function useLoadEvent({ masses }: UseLoadEventProps){
 
 					foundEvents.push({
 						massId: mass.id,
+						liturgicalCalendarId: mass.massOfLiturgicalCalendar.id,
+						yearLiturgicalCalendar: mass.massOfLiturgicalCalendar.yearLiturgicalCalendar,
 						title: mass.title,
 						massDate: dateMontage(mass),
 						massDateTime: mass.dateTime,

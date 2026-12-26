@@ -1,6 +1,6 @@
 export interface ParamsPresenceAPI {
 	catechumenId?: number,
-	titleMass?: string,
+	liturgicalCalendarId?: number,
 	massId?: number,
 	fullName?: string,
 	signal?: AbortSignal

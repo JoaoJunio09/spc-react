@@ -1,5 +1,6 @@
 import type { ChangeEvent } from 'react';
 import type { LiturgicalCalendarResponse } from '../../../data/liturgicalCalendar/LiturgicalCalendarResponse';
+import { LITURGICAL_YEARS } from '../../../data/liturgicalCalendar/liturgicalYear';
 import type { MassFormValues } from '../data/massFormValues';
 
 type Props = {
@@ -31,12 +32,21 @@ export default function MassForm({ value, index, mode, calendars, onChange, onRe
       </div>}
 
       <div className="mass-form-fields">
+        <label className="mass-form-field">
+          Ano litúrgico
+          <select name="yearLiturgicalCalendar" value={value.yearLiturgicalCalendar}
+            onChange={event => onChange(value.key, event)} required>
+            {LITURGICAL_YEARS.map(year => <option key={year} value={year}>Ano {year}</option>)}
+          </select>
+        </label>
         <label className="mass-form-field mass-form-field--wide">
           Missa do calendário litúrgico
           <select name="calendarId" value={value.calendarId} onChange={event => onChange(value.key, event)} required>
             <option value="">Selecione a missa</option>
-            {calendars.map(calendar => (
-              <option key={calendar.id} value={calendar.id}>{calendar.title}</option>
+            {calendars.filter(calendar => calendar.yearLiturgicalCalendar === value.yearLiturgicalCalendar).map(calendar => (
+              <option key={calendar.id} value={calendar.id}>
+                {calendar.title}
+              </option>
             ))}
           </select>
         </label>

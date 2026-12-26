@@ -5,6 +5,7 @@ import LoginSelect from './LoginSelect';
 function LoginCatechist() {
   const {
     catechists,
+    loadingCatechists,
     signInCatechist,
     handleOnSelect,
     authCatechistData,
@@ -22,7 +23,7 @@ function LoginCatechist() {
       <LoginSelect
         id="catechistId"
         label="Seu nome"
-        placeholder="Selecione seu nome"
+        placeholder={loadingCatechists ? 'Carregando catequistas…' : 'Selecione seu nome'}
         value={authCatechistData.catechistId}
         options={catechists.map((catechist) => ({
           value: String(catechist.id),
@@ -30,6 +31,10 @@ function LoginCatechist() {
         }))}
         onValueChange={(value) => handleOnSelect('catechistId', value)}
       />
+
+      {!loadingCatechists && catechists.length === 0 && !error && (
+        <p role="status" className="text-sm font-semibold text-slate-600">Nenhum catequista cadastrado foi encontrado.</p>
+      )}
 
       <LoginSelect
         id="code"

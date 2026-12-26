@@ -5,6 +5,7 @@ import FeedbackMessage from '../../../components/feedback/FeedbackMessage';
 import ClientPagination from '../../../components/pagination/ClientPagination';
 import { UtilsDate } from '../../../utils/UtilsDate';
 import useMassList from '../hooks/useMassList';
+import { formatLiturgicalCalendar, LITURGICAL_YEARS } from '../../../data/liturgicalCalendar/liturgicalYear';
 import MassCardSkeleton from './MassCardSkeleton';
 import '../styles/masses.css';
 
@@ -14,6 +15,8 @@ export default function Masses() {
     initialLoading,
     search,
     setSearch,
+    selectedYear,
+    setSelectedYear,
     feedback,
     loading,
     openConfirmDelete,
@@ -45,7 +48,16 @@ export default function Masses() {
         )}
 
         <section className="masses-list" aria-label="Listagem de missas">
-          <ClientPagination resetKey={search} items={filteredMasses} pageSize={12} itemLabel="missas">
+          <div className="masses-year-filter" role="group" aria-label="Filtrar missas por ano litúrgico">
+            {LITURGICAL_YEARS.map(year => (
+              <button key={year} type="button" aria-pressed={selectedYear === year}
+                className={selectedYear === year ? 'is-selected' : ''}
+                onClick={() => setSelectedYear(year)}>
+                Ano {year}
+              </button>
+            ))}
+          </div>
+          <ClientPagination resetKey={`${selectedYear}-${search}`} items={filteredMasses} pageSize={12} itemLabel="missas">
             {visibleMasses => (
               <>
 								<div className="masses-toolbar">
@@ -53,9 +65,9 @@ export default function Masses() {
 										<Search size={19} aria-hidden="true" />
 										<input
 											type="text"
-											inputMode="search"
-											aria-label="Pesquisar missas por nome, local ou horário"
-											placeholder="Buscar por nome, local ou horário"
+											inputMode="numeric"
+											aria-label="Pesquisar missa pelo ID"
+											placeholder="Buscar pelo ID da missa"
 											value={search}
 											onChange={event => setSearch(event.target.value)}
 										/>
@@ -73,7 +85,7 @@ export default function Masses() {
 									<div className="masses-empty">
 										<CalendarDays size={34} aria-hidden="true" />
 										<h3>{search ? 'Nenhuma missa encontrada' : 'Nenhuma missa registrada'}</h3>
-										<p>{search ? 'Tente outro nome, local ou horário.' : 'Registre uma missa para começar a organizar a agenda.'}</p>
+										<p>{search ? 'Confira o ID da missa e o ano litúrgico selecionado.' : 'Registre uma missa para começar a organizar a agenda.'}</p>
 									</div>
 								) : (
 									<div className="missas-grid">
@@ -84,7 +96,8 @@ export default function Masses() {
 													<span>{new Intl.DateTimeFormat('pt-BR', { month: 'short' }).format(new Date(`${mass.dateTime.slice(0, 10)}T12:00:00`)).replace('.', '')}</span>
 												</div>
 												<div className="missa-info">
-													<h3>{mass.title}</h3>
+												<small>ID {mass.id}</small>
+												<h3>{formatLiturgicalCalendar(mass.title, mass.massOfLiturgicalCalendar.yearLiturgicalCalendar)}</h3>
 													<div className="missa-meta">
 														<span><Clock3 size={15} aria-hidden="true" />{UtilsDate.formatDateTime(mass.dateTime)}</span>
 														<span><MapPin size={15} aria-hidden="true" />{mass.location.replaceAll('_', ' ')}</span>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { LiturgicalCalendarResponse } from '../../../data/liturgicalCalendar/LiturgicalCalendarResponse';
+import type { LiturgicalYear } from '../../../data/liturgicalCalendar/liturgicalYear';
 import type { MassRequest } from '../../../data/mass/MassRequest';
 import useLiturgicalCalendarService from '../../../hooks/useLiturgicalCalendarService';
 import useMassService from '../../../hooks/useMassService';
@@ -61,6 +62,7 @@ export default function useMassEditor(mode: MassEditorMode) {
         if (mass) {
           setForms([{
             key: 0,
+            yearLiturgicalCalendar: mass.massOfLiturgicalCalendar.yearLiturgicalCalendar,
             calendarId: String(mass.massOfLiturgicalCalendar.id),
             date: UtilsDate.formatDateTimeThisMissaForDate(mass.dateTime),
             time: UtilsDate.formatDateTimeThisMissaForTime(mass.dateTime),
@@ -95,9 +97,12 @@ export default function useMassEditor(mode: MassEditorMode) {
     const { name, value } = event.target;
     setForms(current => current.map(form => {
       if (form.key !== key) return form;
+      if (name === 'yearLiturgicalCalendar') {
+        return { ...form, yearLiturgicalCalendar: value as LiturgicalYear, calendarId: '', date: '' };
+      }
       if (name === 'calendarId') {
         const calendar = calendars.find(item => String(item.id) === value);
-        return { ...form, calendarId: value, date: calendar?.date.slice(0, 10) ?? form.date };
+        return { ...form, calendarId: value, date: calendar?.date.slice(0, 10) ?? '' };
       }
       return { ...form, [name]: value };
     }));

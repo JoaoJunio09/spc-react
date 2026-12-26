@@ -1,12 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { MassFeedback } from '../data/massFeedback';
+import { getCurrentLiturgicalYear, type LiturgicalYear } from '../../../data/liturgicalCalendar/liturgicalYear';
 import useLoadMasses from './useLoadMasses';
 import useMass from './useMass';
-
-function normalize(value: string) {
-  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-}
 
 export default function useMassList() {
   const location = useLocation();
@@ -14,24 +11,17 @@ export default function useMassList() {
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
   const [massIdDeleted, setMassIdDeleted] = useState<number | null>(null);
   const [search, setSearch] = useState('');
+  const [selectedYear, setSelectedYear] = useState<LiturgicalYear>(getCurrentLiturgicalYear);
   const [feedback, setFeedback] = useState<MassFeedback | null>(() =>
     (location.state as { massFeedback?: MassFeedback } | null)?.massFeedback ?? null
   );
   const { masses, initialLoading, error: loadError, loadMasses } = useLoadMasses();
   const { deleteMass, loading } = useMass();
   const filteredMasses = useMemo(() => {
-    const terms = normalize(search).split(/\s+/).filter(Boolean);
-    if (!terms.length) return masses;
-
-    return masses.filter(mass => {
-      const searchable = normalize([
-        mass.title,
-        mass.location.replaceAll('_', ' '),
-        mass.dateTime.slice(11, 16),
-      ].join(' '));
-      return terms.every(term => searchable.includes(term));
-    });
-  }, [masses, search]);
+    const massesOfYear = masses.filter(mass => mass.massOfLiturgicalCalendar.yearLiturgicalCalendar === selectedYear);
+    const id = Number(search.trim());
+    return search.trim() ? massesOfYear.filter(mass => mass.id === id) : massesOfYear;
+  }, [masses, search, selectedYear]);
 
   useEffect(() => {
     if (location.state) navigate(location.pathname, { replace: true, state: null });
@@ -64,6 +54,8 @@ export default function useMassList() {
     filteredMasses,
     search,
     setSearch,
+    selectedYear,
+    setSelectedYear,
     loading,
     feedback: loadError
       ? { variant: 'error' as const, title: 'Erro ao carregar', message: loadError }

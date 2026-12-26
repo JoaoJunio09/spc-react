@@ -3,15 +3,12 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { usePresenceContext } from "../../../context/PresenceContext";
 import type { CatechumenResponse } from "../../../data/catechumen/CatechumenResponse";
-import type { MassResponse } from "../../../data/mass/MassResponse";
 import useCatechumenService from "../../../hooks/useCatechumenService";
-import useMassService from "../../../hooks/useMassService";
 import usePresenceService from "../../../hooks/usePresenceService";
 
 function useRegisterPresence() {
 	const [fullName, setFullName]						= useState<string>('');
 	const [countSelected, setCountSelected] = useState(0);
-	const [titleMass, setTitleMass] 				= useState<string>('');
 
 	const {
 		catechumensPresent,
@@ -22,7 +19,6 @@ function useRegisterPresence() {
 
 	const catechumenService = useCatechumenService();
 	const presenceService = usePresenceService();
-	const massService = useMassService();
 
 	const navigate = useNavigate();
 
@@ -44,20 +40,15 @@ function useRegisterPresence() {
 	});
 
 	useEffect(() => {
-		checkExistingsPresences();
+		void checkExistingsPresences();
+	}, [massId]);
+
+	useEffect(() => {
 		setCountSelected(catechumensPresent.length);
-	}, [fullName]);
+	}, [catechumensPresent.length]);
 
 	async function checkExistingsPresences() {
-		let currentTitle = titleMass;
-
-		if (!currentTitle) {
-			const mass: MassResponse = await massService.getById(Number(massId));
-			currentTitle = mass.title;
-			setTitleMass(currentTitle);
-		}
-
-		const catechumensIsPresent = await presenceService.getAll({ titleMass: currentTitle });
+		const catechumensIsPresent = await presenceService.getAll({ massId: Number(massId) });
 		setPresencesOfCatechumensSavedInDatabase(catechumensIsPresent);
 	}
 

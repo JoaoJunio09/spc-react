@@ -2,6 +2,7 @@ import { Calendar, Church, Clock } from "lucide-react";
 import type { MassResponse } from "../../../data/mass/MassResponse";
 import MetaItem from "./MetaItem";
 import { UtilsDate } from "../../../utils/UtilsDate";
+import { formatLiturgicalCalendar } from '../../../data/liturgicalCalendar/liturgicalYear';
 
 type MassCardProps = {
 	mass: MassResponse,
@@ -30,6 +31,9 @@ function MassCard({ mass, selected, onSelect, onFilter }: MassCardProps) {
 				<Church className="size-[22px] shrink-0" />
 				<span>{mass.location === 'MATRIZ' ? 'São Sebastião - Matriz' : 'Divino Espírito Santo'}</span>
 			</div>
+			<p className="text-sm font-semibold text-slate-700">
+            {formatLiturgicalCalendar(mass.title, mass.massOfLiturgicalCalendar.yearLiturgicalCalendar)}
+          </p>
 
 			<div className="flex flex-col gap-1.5">
 				<MetaItem icon={<Calendar className="size-[18px]" />}>

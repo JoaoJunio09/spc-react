@@ -61,6 +61,35 @@
   width: 100%;
 }
 
+.masses-year-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.masses-year-filter button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  color: #475569;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.masses-year-filter button.is-selected {
+  border-color: #d97706;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.masses-year-filter button:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+}
+
 .masses-toolbar {
   display: flex;
   align-items: center;

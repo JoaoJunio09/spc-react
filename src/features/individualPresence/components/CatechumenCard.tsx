@@ -5,13 +5,15 @@ import { FormatStep } from "../../../utils/FormatStep";
 type CatechumenCardProps = {
 	catechumen: CatechumenResponse
 	presences: number,
-	massesOccurred: number
+	massesOccurred: number,
+	attendanceRate: number
 }
 
 function CatechumenCard({
 	catechumen,
 	presences,
-	massesOccurred
+	massesOccurred,
+	attendanceRate
 }: CatechumenCardProps) {
 	const getRateColor = (rate: number) => {
     if (rate >= 75) return "bg-emerald-500";
@@ -64,10 +66,10 @@ function CatechumenCard({
 					<span
 						className={`
 							inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-extrabold tracking-wide uppercase border
-							${getRateTextColor(catechumen.currentFrequency)}
+						${getRateTextColor(attendanceRate)}
 						`}
 					>
-						{catechumen.currentFrequency >= 75 ? "Boa Frequência" : catechumen.currentFrequency >= 50 ? "Atenção" : "Baixa Frequência"}
+						{attendanceRate >= 75 ? "Boa Frequência" : attendanceRate >= 50 ? "Atenção" : "Baixa Frequência"}
 					</span>
 				</div>
 			</div>
@@ -77,7 +79,7 @@ function CatechumenCard({
 				<div className="bg-slate-50 rounded-xl p-4 border border-slate-100 transition-colors hover:bg-slate-100/50">
 					<span className="block text-[0.68rem] font-bold text-slate-400 uppercase tracking-wider mb-1">Frequência Atual</span>
 					<div className="flex items-baseline gap-1">
-						<span className="text-2xl font-black text-slate-950">{catechumen.currentFrequency}</span>
+						<span className="text-2xl font-black text-slate-950">{attendanceRate}</span>
 						<span className="text-xs font-extrabold text-slate-400">%</span>
 					</div>
 				</div>
@@ -111,12 +113,12 @@ function CatechumenCard({
 			<div className="pt-4 border-t border-slate-100 text-left">
 				<div className="flex items-center justify-between text-xs font-bold mb-2">
 					<span className="text-slate-400 uppercase tracking-wider">Aproveitamento</span>
-					<span className="text-slate-800">{catechumen.currentFrequency}%</span>
+					<span className="text-slate-800">{attendanceRate}%</span>
 				</div>
 				<div className="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
 					<div 
-						className={`h-full ${getRateColor(catechumen.currentFrequency)} rounded-full transition-all duration-500`}
-						style={{ width: `${catechumen.currentFrequency}%` }}
+						className={`h-full ${getRateColor(attendanceRate)} rounded-full transition-all duration-500`}
+						style={{ width: `${attendanceRate}%` }}
 					/>
 				</div>
 			</div>

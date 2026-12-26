@@ -29,7 +29,8 @@ type AuthCoordinatorOrAdminData = {
 }
 
 function useAuth({ loadCatechistOptions = false } = {}) {
-	const [catechists, setCatechists] = useState<CatechistResponse[] | []>([]);
+	const [catechists, setCatechists] = useState<CatechistResponse[]>([]);
+	const [loadingCatechists, setLoadingCatechists] = useState(loadCatechistOptions);
 	const [authCatechistData, setAuthCatechistData] = useState<AuthCatechistData>({
 		catechistId: '',
 		code: ''
@@ -144,11 +145,16 @@ function useAuth({ loadCatechistOptions = false } = {}) {
 		if (!loadCatechistOptions) return;
 
 		let active = true;
+		setLoadingCatechists(true);
 		void catechistService.getAll({}).then((data) => {
-			if (active) setCatechists(data.filter(catechist => catechist.userName !== null));
+			if (active) setCatechists([...data].sort((first, second) =>
+				`${first.firstName} ${first.lastName}`.localeCompare(`${second.firstName} ${second.lastName}`, 'pt-BR')
+			));
 		}).catch((err) => {
 			if (axios.isCancel(err)) return;
 			if (active) setError('Não foi possível carregar a lista de catequistas.');
+		}).finally(() => {
+			if (active) setLoadingCatechists(false);
 		});
 
 		return () => {
@@ -184,6 +190,7 @@ function useAuth({ loadCatechistOptions = false } = {}) {
 
 	return {
 		catechists,
+		loadingCatechists,
 		signIn,
 		signInCatechist,
 		handleOnChange,

@@ -1,6 +1,7 @@
 import { Calendar, CalendarDays, CheckCircle, Church, Clock, User, XCircle } from "lucide-react";
 import type { History } from "../hooks/useInvidualPresence";
 import { UtilsDate } from "../../../utils/UtilsDate";
+import { formatLiturgicalCalendar } from '../../../data/liturgicalCalendar/liturgicalYear';
 
 type TimeLineProps = {
 	filteredHistory: History[],
@@ -18,8 +19,8 @@ function TimeLine({
 						
 						{/* Linha vertical dinâmica da timeline */}
 						<div className={`absolute left-[10px] sm:left-[13px] top-4 bottom-4 w-[2px] transition-colors duration-300 ${
-							activeFilter === 'presentes' ? 'bg-emerald-200' :
-							activeFilter === 'ausentes' ? 'bg-rose-200' : 'bg-slate-200'
+							activeFilter === 'presents' ? 'bg-emerald-200' :
+							activeFilter === 'absents' ? 'bg-rose-200' : 'bg-slate-200'
 						}`} />
 
 						{filteredHistory.map((history) => {
@@ -47,7 +48,7 @@ function TimeLine({
 										<div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3.5 border-b border-slate-100">
 											<div>
 												<h4 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-snug">
-													{history.mass?.title}
+									{formatLiturgicalCalendar(history.mass.title, history.mass.massOfLiturgicalCalendar.yearLiturgicalCalendar)}
 												</h4>
 												{history.status === 'present' && (
 													<div className="flex items-center gap-1.5 text-xs text-slate-400 font-semibold mt-1">

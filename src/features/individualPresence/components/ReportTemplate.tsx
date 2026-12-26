@@ -3,6 +3,7 @@ import type { CatechumenResponse } from "../../../data/catechumen/CatechumenResp
 import type { History } from "../hooks/useInvidualPresence";
 import { FormatStep } from "../../../utils/FormatStep";
 import { UtilsDate } from "../../../utils/UtilsDate";
+import { formatLiturgicalCalendar } from '../../../data/liturgicalCalendar/liturgicalYear';
 
 type ReportTemplateProps = {
 	catechumen: CatechumenResponse;
@@ -22,7 +23,7 @@ const ReportTemplate = forwardRef<HTMLDivElement, ReportTemplateProps>(
 		const presences = history.filter(h => h.status === "present").length;
 		const absences = history.filter(h => h.status === "absent").length;
 		const total = history.length;
-		const rate = catechumen.currentFrequency;
+		const rate = total ? Math.round(presences * 100 / total) : 0;
 
 		const rateLabel =
 			rate >= 75 ? "Boa Frequência" : rate >= 50 ? "Atenção" : "Baixa Frequência";
@@ -178,7 +179,7 @@ const ReportTemplate = forwardRef<HTMLDivElement, ReportTemplateProps>(
 									style={{ background: index % 2 === 0 ? "#ffffff" : "#f8fafc" }}
 								>
 									<td style={{ padding: "8px 10px", borderBottom: "1px solid #e2e8f0", fontWeight: 600 }}>
-										{record.mass?.title}
+										{formatLiturgicalCalendar(record.mass.title, record.mass.massOfLiturgicalCalendar.yearLiturgicalCalendar)}
 									</td>
 									<td style={{ padding: "8px 10px", borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
 										{record.mass?.location === "MATRIZ" ? "Matriz São Sebastião" : "Capela do Divino Espírito Santo"}
